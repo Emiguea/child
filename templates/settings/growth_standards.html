@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}生长标准表 - 系统设置{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.index') }}">系统设置</a></li>
+        <li class="breadcrumb-item active">生长标准表</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="bi bi-rulers"></i> 生长标准表
+    </h1>
+</div>
+
+<div class="card search-form">
+    <form method="GET" action="{{ url_for('settings.growth_standards') }}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">性别</label>
+                <select class="form-select" name="gender">
+                    <option value="">全部</option>
+                    <option value="男" {% if gender == '男' %}selected{% endif %}>男</option>
+                    <option value="女" {% if gender == '女' %}selected{% endif %}>女</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">指标类型</label>
+                <select class="form-select" name="indicator">
+                    <option value="">全部</option>
+                    {% for ind in indicators %}
+                    <option value="{{ ind }}" {% if indicator == ind %}selected{% endif %}>{{ ind }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{{ url_for('settings.growth_standards') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重置
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            生长标准列表
+            <span class="text-muted small">(共 {{ pagination.total }} 条记录)</span>
+        </h6>
+    </div>
+    <div class="card-body">
+        {% if standards %}
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead>
+                    <tr>
+                        <th>月龄</th>
+                        <th>性别</th>
+                        <th>指标</th>
+                        <th>P3</th>
+                        <th>P10</th>
+                        <th>P25</th>
+                        <th>P50</th>
+                        <th>P75</th>
+                        <th>P90</th>
+                        <th>P97</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for std in standards %}
+                    <tr>
+                        <td>{{ std.age_months }}</td>
+                        <td>{{ std.gender }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ std.indicator }}</span>
+                        </td>
+                        <td>{{ std.p3 or '-' }}</td>
+                        <td>{{ std.p10 or '-' }}</td>
+                        <td>{{ std.p25 or '-' }}</td>
+                        <td><strong>{{ std.p50 or '-' }}</strong></td>
+                        <td>{{ std.p75 or '-' }}</td>
+                        <td>{{ std.p90 or '-' }}</td>
+                        <td>{{ std.p97 or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('settings.edit_growth_standard', standard_id=std.id) }}" class="btn btn-sm btn-outline-primary" title="编辑">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mt-4">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('settings.growth_standards', page=pagination.prev_num, gender=gender, indicator=indicator) }}">
+                        上一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">上一页</span>
+                </li>
+                {% endif %}
+                
+                {% for page in pagination.iter_pages() %}
+                {% if page %}
+                <li class="page-item {% if page == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('settings.growth_standards', page=page, gender=gender, indicator=indicator) }}">
+                        {{ page }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('settings.growth_standards', page=pagination.next_num, gender=gender, indicator=indicator) }}">
+                        下一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">下一页</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-rulers" style="font-size: 3rem;"></i>
+            <p class="mt-3">暂无生长标准数据</p>
+            <div class="alert alert-info small mt-3" style="max-width: 600px; margin: 0 auto;">
+                <i class="bi bi-info-circle"></i> 
+                生长标准表用于儿童生长发育评价。系统支持WHO儿童生长标准和中国九市儿童生长标准。
+                建议导入标准数据后使用。
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-info-circle"></i> 标准说明
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6><strong>百分位法说明：</strong></h6>
+                <ul class="small text-muted">
+                    <li><strong>P3-P97</strong>：正常范围（约95%的儿童在此范围内</li>
+                    <li><strong>P50</strong>：中位数，代表平均水平</li>
+                    <li><strong>< P3</strong>：偏低，可能存在生长迟缓风险</li>
+                    <li><strong>> P97</strong>：偏高，可能存在生长过快风险</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6><strong>常用指标：</strong></h6>
+                <ul class="small text-muted">
+                    <li><strong>身高/身长</strong>：反映长期营养状况</li>
+                    <li><strong>体重</strong>：反映近期营养状况</li>
+                    <li><strong>头围</strong>：反映脑发育情况</li>
+                    <li><strong>BMI</strong>：体重指数，评价肥胖程度</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

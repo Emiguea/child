@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if staff else '新增' }}医务人员 - 系统设置{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.index') }}">系统设置</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.medical_staff') }}">医务人员</a></li>
+        <li class="breadcrumb-item active">{{ '编辑' if staff else '新增' }}医务人员</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        {% if staff %}
+        <i class="bi bi-pencil-square"></i> 编辑医务人员
+        {% else %}
+        <i class="bi bi-plus-lg"></i> 新增医务人员
+        {% endif %}
+    </h1>
+    <div>
+        <a href="{{ url_for('settings.medical_staff') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label class="form-label">工号</label>
+                    <input type="text" class="form-control" name="staff_no"
+                           value="{{ staff.staff_no if staff else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="name" required
+                           value="{{ staff.name if staff else '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">性别</label>
+                    <select class="form-select" name="gender">
+                        <option value="">请选择</option>
+                        <option value="男" {% if staff and staff.gender == '男' %}selected{% endif %}>男</option>
+                        <option value="女" {% if staff and staff.gender == '女' %}selected{% endif %}>女</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">联系电话</label>
+                    <input type="text" class="form-control" name="phone"
+                           value="{{ staff.phone if staff else '' }}">
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">职称</label>
+                    <input type="text" class="form-control" name="title"
+                           value="{{ staff.title if staff else '' }}"
+                           placeholder="例如：主治医师、副主任医师">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">科室</label>
+                    <input type="text" class="form-control" name="department"
+                           value="{{ staff.department if staff else '' }}"
+                           placeholder="例如：儿童保健科">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">所属社区</label>
+                    <select class="form-select" name="community_id">
+                        <option value="">请选择</option>
+                        {% for comm in communities %}
+                        <option value="{{ comm.id }}" {% if staff and staff.community_id == comm.id %}selected{% endif %}>
+                            {{ comm.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            {% if staff %}
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
+                               {% if staff.is_active %}checked{% endif %}>
+                        <label class="form-check-label" for="is_active">
+                            在职状态
+                        </label>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-lg"></i> 保存
+                    </button>
+                    <a href="{{ url_for('settings.medical_staff') }}" class="btn btn-outline-secondary btn-lg ms-2">
+                        取消
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
