@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}体检记录 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item active">体检记录</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">体检记录管理</h1>
+</div>
+
+<div class="card search-form">
+    <form method="GET" action="{{ url_for('examinations.list') }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">儿童姓名</label>
+                <input type="text" class="form-control" name="child_name" value="{{ child_name }}" placeholder="请输入儿童姓名">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">体检日期起始</label>
+                <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">体检日期截止</label>
+                <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{{ url_for('examinations.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重置
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-clipboard2-pulse"></i> 体检记录列表
+            <span class="text-muted small">(共 {{ pagination.total }} 条记录)</span>
+        </h6>
+    </div>
+    <div class="card-body">
+        {% if examinations %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>儿童姓名</th>
+                        <th>体检日期</th>
+                        <th>身高(cm)</th>
+                        <th>体重(kg)</th>
+                        <th>头围(cm)</th>
+                        <th>身高评价</th>
+                        <th>体重评价</th>
+                        <th>体检医生</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in examinations %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('children.detail', child_id=exam.child_id) }}">
+                                {{ exam.child.name }}
+                            </a>
+                        </td>
+                        <td>{{ exam.exam_date }}</td>
+                        <td>{{ exam.height or '-' }}</td>
+                        <td>{{ exam.weight or '-' }}</td>
+                        <td>{{ exam.head_circumference or '-' }}</td>
+                        <td>
+                            {% if exam.height_evaluation %}
+                                {% if exam.height_evaluation == '中下' or exam.height_evaluation == '下' %}
+                                    <span class="badge bg-danger">{{ exam.height_evaluation }}</span>
+                                {% elif exam.height_evaluation == '中上' or exam.height_evaluation == '上' %}
+                                    <span class="badge bg-warning">{{ exam.height_evaluation }}</span>
+                                {% else %}
+                                    <span class="badge bg-success">{{ exam.height_evaluation }}</span>
+                                {% endif %}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if exam.weight_evaluation %}
+                                {% if exam.weight_evaluation == '中下' or exam.weight_evaluation == '下' %}
+                                    <span class="badge bg-danger">{{ exam.weight_evaluation }}</span>
+                                {% elif exam.weight_evaluation == '中上' or exam.weight_evaluation == '上' %}
+                                    <span class="badge bg-warning">{{ exam.weight_evaluation }}</span>
+                                {% else %}
+                                    <span class="badge bg-success">{{ exam.weight_evaluation }}</span>
+                                {% endif %}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ exam.examiner_name or '-' }}</td>
+                        <td class="action-btns">
+                            <a href="{{ url_for('examinations.detail', exam_id=exam.id) }}" class="btn btn-sm btn-outline-info" title="查看详情">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('examinations.edit', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary" title="编辑">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('examinations.delete', exam_id=exam.id) }}" 
+                                  style="display:inline;" 
+                                  onsubmit="return confirm('确定要删除该体检记录吗？')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mt-4">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('examinations.list', page=pagination.prev_num, child_name=child_name, start_date=start_date, end_date=end_date) }}">
+                        上一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">上一页</span>
+                </li>
+                {% endif %}
+                
+                {% for page in pagination.iter_pages() %}
+                {% if page %}
+                <li class="page-item {% if page == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('examinations.list', page=page, child_name=child_name, start_date=start_date, end_date=end_date) }}">
+                        {{ page }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('examinations.list', page=pagination.next_num, child_name=child_name, start_date=start_date, end_date=end_date) }}">
+                        下一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">下一页</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-clipboard2-x" style="font-size: 3rem;"></i>
+            <p class="mt-3">暂无体检记录数据</p>
+            <a href="{{ url_for('children.list') }}" class="btn btn-primary">
+                <i class="bi bi-people"></i> 前往儿童档案
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}{{ child.name }} - 儿童详情{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('children.list') }}">儿童档案</a></li>
+        <li class="breadcrumb-item active">{{ child.name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">儿童详情</h1>
+    <div class="action-btns">
+        <a href="{{ url_for('examinations.add', child_id=child.id) }}" class="btn btn-success me-2">
+            <i class="bi bi-clipboard2-plus"></i> 新增体检
+        </a>
+        <a href="{{ url_for('examinations.growth_chart', child_id=child.id) }}" class="btn btn-info me-2">
+            <i class="bi bi-graph-up"></i> 生长曲线
+        </a>
+        <a href="{{ url_for('children.edit', child_id=child.id) }}" class="btn btn-primary">
+            <i class="bi bi-pencil"></i> 编辑档案
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if child.photo %}
+                <img src="{{ url_for('children.get_photo', filename=child.photo) }}" class="child-photo mb-3">
+                {% else %}
+                <i class="bi bi-person-circle" style="font-size: 5rem; color: #d1d3e2;"></i>
+                {% endif %}
+                <h4 class="mb-1">{{ child.name }}</h4>
+                <p class="text-muted mb-2">
+                    {% if child.gender == '男' %}
+                    <span class="badge bg-primary">男</span>
+                    {% else %}
+                    <span class="badge bg-danger">女</span>
+                    {% endif %}
+                    {{ age_years }}岁{{ age_months_remaining }}个月
+                </p>
+                <p class="text-muted small">档案编号：{{ child.child_no }}</p>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">基本信息</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td class="text-muted">出生日期</td>
+                        <td>{{ child.birth_date }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">出生体重</td>
+                        <td>{{ child.birth_weight or '-' }} kg</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">出生身高</td>
+                        <td>{{ child.birth_height or '-' }} cm</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">民族</td>
+                        <td>{{ child.ethnicity or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">身份证号</td>
+                        <td>{{ child.id_card or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">联系电话</td>
+                        <td>{{ child.phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">家庭住址</td>
+                        <td>{{ child.address or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">所属社区</td>
+                        <td>{{ child.community.name if child.community else '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">监护人信息</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td class="text-muted">父亲姓名</td>
+                        <td>{{ child.father_name or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">父亲电话</td>
+                        <td>{{ child.father_phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">母亲姓名</td>
+                        <td>{{ child.mother_name or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">母亲电话</td>
+                        <td>{{ child.mother_phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">监护人</td>
+                        <td>{{ child.guardian_name or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">监护人电话</td>
+                        <td>{{ child.guardian_phone or '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-clipboard2-pulse"></i> 体检记录
+                </h6>
+                <a href="{{ url_for('examinations.add', child_id=child.id) }}" class="btn btn-sm btn-success">
+                    <i class="bi bi-plus"></i> 新增体检
+                </a>
+            </div>
+            <div class="card-body">
+                {% if examinations %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>体检日期</th>
+                                <th>身高(cm)</th>
+                                <th>体重(kg)</th>
+                                <th>头围(cm)</th>
+                                <th>身高评价</th>
+                                <th>体重评价</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in examinations %}
+                            <tr>
+                                <td>{{ exam.exam_date }}</td>
+                                <td>{{ exam.height or '-' }}</td>
+                                <td>{{ exam.weight or '-' }}</td>
+                                <td>{{ exam.head_circumference or '-' }}</td>
+                                <td>
+                                    {% if exam.height_evaluation %}
+                                        {% if exam.height_evaluation == '中下' or exam.height_evaluation == '下' %}
+                                            <span class="badge bg-danger">{{ exam.height_evaluation }}</span>
+                                        {% elif exam.height_evaluation == '中上' or exam.height_evaluation == '上' %}
+                                            <span class="badge bg-warning">{{ exam.height_evaluation }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success">{{ exam.height_evaluation }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if exam.weight_evaluation %}
+                                        {% if exam.weight_evaluation == '中下' or exam.weight_evaluation == '下' %}
+                                            <span class="badge bg-danger">{{ exam.weight_evaluation }}</span>
+                                        {% elif exam.weight_evaluation == '中上' or exam.weight_evaluation == '上' %}
+                                            <span class="badge bg-warning">{{ exam.weight_evaluation }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success">{{ exam.weight_evaluation }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td class="action-btns">
+                                    <a href="{{ url_for('examinations.detail', exam_id=exam.id) }}" class="btn btn-sm btn-outline-info" title="查看详情">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('examinations.edit', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary" title="编辑">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('examinations.delete', exam_id=exam.id) }}" 
+                                          style="display:inline;" 
+                                          onsubmit="return confirm('确定要删除该体检记录吗？')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-clipboard2-x" style="font-size: 3rem;"></i>
+                    <p class="mt-3">暂无体检记录</p>
+                    <a href="{{ url_for('examinations.add', child_id=child.id) }}" class="btn btn-success">
+                        <i class="bi bi-clipboard2-plus"></i> 新增第一条体检记录
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if child.remarks %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">备注信息</h6>
+            </div>
+            <div class="card-body">
+                {{ child.remarks }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
