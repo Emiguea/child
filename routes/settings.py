@@ -4,28 +4,30 @@ from flask_login import login_required, current_user
 from werkzeug.security import generate_password_hash
 from extensions import db
 from models import Community, MedicalStaff, GrowthStandard, User, Child, PhysicalExamination
+from utils.security import admin_required, admin_or_self_required, is_admin, get_safe_user_updates
 
 bp = Blueprint('settings', __name__, url_prefix='/settings')
 
 @bp.route('/')
 @login_required
 def index():
-    return render_template('settings/index.html')
+    return render_template('settings/index.html', is_admin=is_admin())
 
 @bp.route('/communities')
 @login_required
 def communities():
     communities = Community.query.order_by(Community.created_at.desc()).all()
-    return render_template('settings/communities.html', communities=communities)
+    return render_template('settings/communities.html', communities=communities, is_admin=is_admin())
 
 @bp.route('/communities/add', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def add_community():
     if request.method == 'POST':
         name = request.form.get('name', '').strip()
         if not name:
             flash('请输入社区名称', 'danger')
-            return render_template('settings/community_form.html', community=None)
+            return render_template('settings/community_form.html', community=None, is_admin=True)
         
         community = Community(
             name=name,
@@ -39,10 +41,11 @@ def add_community():
         flash('社区添加成功', 'success')
         return redirect(url_for('settings.communities'))
     
-    return render_template('settings/community_form.html', community=None)
+    return render_template('settings/community_form.html', community=None, is_admin=True)
 
 @bp.route('/communities/<int:community_id>/edit', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def edit_community(community_id):
     community = Community.query.get_or_404(community_id)
     
@@ -50,7 +53,7 @@ def edit_community(community_id):
         name = request.form.get('name', '').strip()
         if not name:
             flash('请输入社区名称', 'danger')
-            return render_template('settings/community_form.html', community=community)
+            return render_template('settings/community_form.html', community=community, is_admin=True)
         
         community.name = name
         community.address = request.form.get('address', '')
@@ -63,10 +66,11 @@ def edit_community(community_id):
         flash('社区更新成功', 'success')
         return redirect(url_for('settings.communities'))
     
-    return render_template('settings/community_form.html', community=community)
+    return render_template('settings/community_form.html', community=community, is_admin=True)
 
 @bp.route('/communities/<int:community_id>/delete', methods=['POST'])
 @login_required
+@admin_required
 def delete_community(community_id):
     community = Community.query.get_or_404(community_id)
     
@@ -86,10 +90,11 @@ def delete_community(community_id):
 @login_required
 def medical_staff():
     staff_list = MedicalStaff.query.order_by(MedicalStaff.created_at.desc()).all()
-    return render_template('settings/medical_staff.html', staff_list=staff_list)
+    return render_template('settings/medical_staff.html', staff_list=staff_list, is_admin=is_admin())
 
 @bp.route('/medical-staff/add', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def add_medical_staff():
     communities = Community.query.filter_by(is_active=True).all()
     
@@ -99,7 +104,8 @@ def add_medical_staff():
             flash('请输入姓名', 'danger')
             return render_template('settings/medical_staff_form.html', 
                                   staff=None, 
-                                  communities=communities)
+                                  communities=communities,
+                                  is_admin=True)
         
         staff_no = request.form.get('staff_no', '').strip()
         if staff_no:
@@ -108,7 +114,8 @@ def add_medical_staff():
                 flash('该工号已存在', 'danger')
                 return render_template('settings/medical_staff_form.html',
                                       staff=None,
-                                      communities=communities)
+                                      communities=communities,
+                                      is_admin=True)
         
         staff = MedicalStaff(
             staff_no=staff_no if staff_no else None,
@@ -126,10 +133,12 @@ def add_medical_staff():
     
     return render_template('settings/medical_staff_form.html',
                           staff=None,
-                          communities=communities)
+                          communities=communities,
+                          is_admin=True)
 
 @bp.route('/medical-staff/<int:staff_id>/edit', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def edit_medical_staff(staff_id):
     staff = MedicalStaff.query.get_or_404(staff_id)
     communities = Community.query.filter_by(is_active=True).all()
@@ -140,7 +149,8 @@ def edit_medical_staff(staff_id):
             flash('请输入姓名', 'danger')
             return render_template('settings/medical_staff_form.html',
                                   staff=staff,
-                                  communities=communities)
+                                  communities=communities,
+                                  is_admin=True)
         
         staff_no = request.form.get('staff_no', '').strip()
         if staff_no and staff_no != staff.staff_no:
@@ -149,7 +159,8 @@ def edit_medical_staff(staff_id):
                 flash('该工号已存在', 'danger')
                 return render_template('settings/medical_staff_form.html',
                                       staff=staff,
-                                      communities=communities)
+                                      communities=communities,
+                                      is_admin=True)
         
         staff.staff_no = staff_no if staff_no else None
         staff.name = name
@@ -166,10 +177,12 @@ def edit_medical_staff(staff_id):
     
     return render_template('settings/medical_staff_form.html',
                           staff=staff,
-                          communities=communities)
+                          communities=communities,
+                          is_admin=True)
 
 @bp.route('/medical-staff/<int:staff_id>/delete', methods=['POST'])
 @login_required
+@admin_required
 def delete_medical_staff(staff_id):
     staff = MedicalStaff.query.get_or_404(staff_id)
     
@@ -215,10 +228,12 @@ def growth_standards():
                           pagination=pagination,
                           gender=gender,
                           indicator=indicator,
-                          indicators=indicators)
+                          indicators=indicators,
+                          is_admin=is_admin())
 
 @bp.route('/growth-standards/<int:standard_id>/edit', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def edit_growth_standard(standard_id):
     standard = GrowthStandard.query.get_or_404(standard_id)
     
@@ -242,25 +257,19 @@ def edit_growth_standard(standard_id):
         flash('生长标准更新成功', 'success')
         return redirect(url_for('settings.growth_standards'))
     
-    return render_template('settings/growth_standard_form.html', standard=standard)
+    return render_template('settings/growth_standard_form.html', standard=standard, is_admin=True)
 
 @bp.route('/users')
 @login_required
+@admin_required
 def users():
-    if current_user.role != 'admin':
-        flash('只有管理员可以访问用户管理', 'danger')
-        return redirect(url_for('index'))
-    
     users = User.query.order_by(User.created_at.desc()).all()
-    return render_template('settings/users.html', users=users)
+    return render_template('settings/users.html', users=users, is_admin=True)
 
 @bp.route('/users/add', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def add_user():
-    if current_user.role != 'admin':
-        flash('只有管理员可以添加用户', 'danger')
-        return redirect(url_for('index'))
-    
     communities = Community.query.filter_by(is_active=True).all()
     
     if request.method == 'POST':
@@ -272,20 +281,23 @@ def add_user():
             flash('请填写用户名和密码', 'danger')
             return render_template('settings/user_form.html',
                                   user=None,
-                                  communities=communities)
+                                  communities=communities,
+                                  is_admin=True)
         
         if password != password_confirm:
             flash('两次输入的密码不一致', 'danger')
             return render_template('settings/user_form.html',
                                   user=None,
-                                  communities=communities)
+                                  communities=communities,
+                                  is_admin=True)
         
         existing = User.query.filter_by(username=username).first()
         if existing:
             flash('该用户名已存在', 'danger')
             return render_template('settings/user_form.html',
                                   user=None,
-                                  communities=communities)
+                                  communities=communities,
+                                  is_admin=True)
         
         user = User(
             username=username,
@@ -302,28 +314,28 @@ def add_user():
     
     return render_template('settings/user_form.html',
                           user=None,
-                          communities=communities)
+                          communities=communities,
+                          is_admin=True)
 
 @bp.route('/users/<int:user_id>/edit', methods=['GET', 'POST'])
 @login_required
+@admin_or_self_required(user_id_param='user_id')
 def edit_user(user_id):
-    if current_user.role != 'admin' and current_user.id != user_id:
-        flash('无权编辑此用户', 'danger')
-        return redirect(url_for('index'))
-    
     user = User.query.get_or_404(user_id)
     communities = Community.query.filter_by(is_active=True).all()
+    current_is_admin = is_admin()
+    is_editing_self = current_user.id == user_id
     
     if request.method == 'POST':
-        real_name = request.form.get('real_name', '')
+        real_name = request.form.get('real_name', '').strip()
         password = request.form.get('password', '')
         
-        if current_user.role == 'admin':
+        user.real_name = real_name
+        
+        if current_is_admin:
             user.role = request.form.get('role', 'staff')
             user.community_id = request.form.get('community_id', type=int)
             user.is_active = request.form.get('is_active') == 'on'
-        
-        user.real_name = real_name
         
         if password:
             password_confirm = request.form.get('password_confirm', '')
@@ -331,28 +343,29 @@ def edit_user(user_id):
                 flash('两次输入的密码不一致', 'danger')
                 return render_template('settings/user_form.html',
                                       user=user,
-                                      communities=communities)
+                                      communities=communities,
+                                      is_admin=current_is_admin,
+                                      is_editing_self=is_editing_self)
             user.set_password(password)
         
         db.session.commit()
         flash('用户信息更新成功', 'success')
         
-        if current_user.role == 'admin':
+        if current_is_admin and not is_editing_self:
             return redirect(url_for('settings.users'))
         else:
             return redirect(url_for('index'))
     
     return render_template('settings/user_form.html',
                           user=user,
-                          communities=communities)
+                          communities=communities,
+                          is_admin=current_is_admin,
+                          is_editing_self=is_editing_self)
 
 @bp.route('/users/<int:user_id>/delete', methods=['POST'])
 @login_required
+@admin_required
 def delete_user(user_id):
-    if current_user.role != 'admin':
-        flash('只有管理员可以删除用户', 'danger')
-        return redirect(url_for('index'))
-    
     if current_user.id == user_id:
         flash('不能删除自己的账户', 'danger')
         return redirect(url_for('settings.users'))
@@ -362,5 +375,3 @@ def delete_user(user_id):
     db.session.commit()
     flash('用户删除成功', 'success')
     return redirect(url_for('settings.users'))
-
-
