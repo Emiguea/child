@@ -159,6 +159,88 @@ class PhysicalExamination(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+class Vaccine(db.Model):
+    __tablename__ = 'vaccines'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    code = db.Column(db.String(20), unique=True)
+    vaccine_type = db.Column(db.String(20), default='一类')
+    manufacturer = db.Column(db.String(100))
+    description = db.Column(db.Text)
+    dosage = db.Column(db.String(50))
+    route = db.Column(db.String(50))
+    contraindications = db.Column(db.Text)
+    adverse_reactions = db.Column(db.Text)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    schedules = db.relationship('VaccinationSchedule', backref='vaccine', lazy='dynamic')
+    records = db.relationship('VaccinationRecord', backref='vaccine', lazy='dynamic')
+
+class VaccinationSchedule(db.Model):
+    __tablename__ = 'vaccination_schedules'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    vaccine_id = db.Column(db.Integer, db.ForeignKey('vaccines.id'), nullable=False)
+    dose_number = db.Column(db.Integer, default=1)
+    age_months = db.Column(db.Integer, nullable=False)
+    age_description = db.Column(db.String(50))
+    interval_days = db.Column(db.Integer)
+    is_booster = db.Column(db.Boolean, default=False)
+    priority = db.Column(db.Integer, default=0)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    records = db.relationship('VaccinationRecord', backref='schedule', lazy='dynamic')
+
+class VaccinationRecord(db.Model):
+    __tablename__ = 'vaccination_records'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    child_id = db.Column(db.Integer, db.ForeignKey('children.id'), nullable=False)
+    vaccine_id = db.Column(db.Integer, db.ForeignKey('vaccines.id'), nullable=False)
+    schedule_id = db.Column(db.Integer, db.ForeignKey('vaccination_schedules.id'))
+    vaccination_date = db.Column(db.Date, nullable=False)
+    dose_number = db.Column(db.Integer, default=1)
+    batch_number = db.Column(db.String(50))
+    manufacturer = db.Column(db.String(100))
+    vaccination_site = db.Column(db.String(50))
+    vaccinator_id = db.Column(db.Integer, db.ForeignKey('medical_staff.id'))
+    vaccinator_name = db.Column(db.String(80))
+    adverse_reaction = db.Column(db.Text)
+    remarks = db.Column(db.Text)
+    is_valid = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    child = db.relationship('Child', backref='vaccination_records')
+
+class Reminder(db.Model):
+    __tablename__ = 'reminders'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    child_id = db.Column(db.Integer, db.ForeignKey('children.id'), nullable=False)
+    schedule_id = db.Column(db.Integer, db.ForeignKey('vaccination_schedules.id'))
+    vaccine_id = db.Column(db.Integer, db.ForeignKey('vaccines.id'))
+    reminder_type = db.Column(db.String(20), default='vaccination')
+    due_date = db.Column(db.Date, nullable=False)
+    advance_days = db.Column(db.Integer, default=7)
+    reminder_date = db.Column(db.Date)
+    status = db.Column(db.String(20), default='pending')
+    notification_method = db.Column(db.String(50))
+    notification_sent = db.Column(db.Boolean, default=False)
+    notification_sent_at = db.Column(db.DateTime)
+    remarks = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    child = db.relationship('Child', backref='reminders')
+    schedule = db.relationship('VaccinationSchedule', backref='reminders')
+    vaccine = db.relationship('Vaccine', backref='reminders')
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))

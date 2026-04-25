@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}{{ child.name }} - 疫苗接种记录{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('children.list') }}">儿童档案</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('children.detail', child_id=child.id) }}">{{ child.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">疫苗接种记录</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">{{ child.name }} - 疫苗接种记录</h1>
+    <div class="action-btns">
+        <a href="{{ url_for('vaccinations.add_record', child_id=child.id) }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg"></i> 添加接种记录
+        </a>
+        <a href="{{ url_for('children.detail', child_id=child.id) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回儿童详情
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>姓名：</strong>{{ child.name }}
+            </div>
+            <div class="col-md-3">
+                <strong>性别：</strong>{{ child.gender }}
+            </div>
+            <div class="col-md-3">
+                <strong>出生日期：</strong>{{ child.birth_date }}
+            </div>
+            <div class="col-md-3">
+                <strong>当前月龄：</strong>{{ age_months }}个月
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if pending_reminders %}
+<div class="card mb-4 border-warning">
+    <div class="card-header bg-warning text-white">
+        <h6 class="m-0 font-weight-bold">
+            <i class="bi bi-bell"></i> 待接种提醒
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>疫苗名称</th>
+                        <th>剂次</th>
+                        <th>应接种日期</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reminder in pending_reminders %}
+                    <tr>
+                        <td>{{ reminder.vaccine.name if reminder.vaccine else '未知疫苗' }}</td>
+                        <td>第{{ reminder.schedule.dose_number if reminder.schedule else 1 }}剂</td>
+                        <td>{{ reminder.due_date }}</td>
+                        <td>
+                            {% if reminder.status == 'upcoming' %}
+                            <span class="badge bg-warning">即将到期</span>
+                            {% elif reminder.status == 'pending' %}
+                            <span class="badge bg-info">待接种</span>
+                            {% elif reminder.status == 'overdue' %}
+                            <span class="badge bg-danger">已逾期</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('vaccinations.add_record', child_id=child.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-plus-lg"></i> 登记接种
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-clipboard-check"></i> 已接种记录
+        </h6>
+        <span class="badge bg-primary">{{ records|length }} 条记录</span>
+    </div>
+    <div class="card-body">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>疫苗名称</th>
+                        <th>疫苗类型</th>
+                        <th>剂次</th>
+                        <th>接种日期</th>
+                        <th>批号</th>
+                        <th>接种人员</th>
+                        <th>不良反应</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.vaccine.name }}</td>
+                        <td>
+                            {% if record.vaccine.vaccine_type == '一类' %}
+                            <span class="badge bg-primary">{{ record.vaccine.vaccine_type }}</span>
+                            {% else %}
+                            <span class="badge bg-info">{{ record.vaccine.vaccine_type }}</span>
+                            {% endif %}
+                        </td>
+                        <td>第{{ record.dose_number }}剂</td>
+                        <td>{{ record.vaccination_date }}</td>
+                        <td>{{ record.batch_number or '-' }}</td>
+                        <td>{{ record.vaccinator_name or '-' }}</td>
+                        <td>
+                            {% if record.adverse_reaction %}
+                            <span class="badge bg-danger" title="{{ record.adverse_reaction }}">有</span>
+                            {% else %}
+                            <span class="badge bg-success">无</span>
+                            {% endif %}
+                        </td>
+                        <td class="action-btns">
+                            <a href="{{ url_for('vaccinations.record_detail', record_id=record.id) }}" class="btn btn-sm btn-outline-primary" title="详情">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('vaccinations.edit_record', record_id=record.id) }}" class="btn btn-sm btn-outline-secondary" title="编辑">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('vaccinations.delete_record', record_id=record.id) }}" style="display:inline;" 
+                                  onsubmit="return confirm('确定要删除这条接种记录吗？');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-clipboard2-x" style="font-size: 3rem;"></i>
+            <p class="mt-3">暂无接种记录</p>
+            <a href="{{ url_for('vaccinations.add_record', child_id=child.id) }}" class="btn btn-primary mt-2">
+                <i class="bi bi-plus-lg"></i> 添加第一条接种记录
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

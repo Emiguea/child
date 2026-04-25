@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from app import app
 from extensions import db
-from models import GrowthStandard, Community, MedicalStaff
+from models import GrowthStandard, Community, MedicalStaff, Vaccine, VaccinationSchedule
 
 def init_growth_standards():
     existing = GrowthStandard.query.first()
@@ -169,9 +169,103 @@ def init_default_community():
         db.session.commit()
         print('已创建默认社区和医务人员示例数据')
 
+def init_vaccines_and_schedules():
+    existing_vaccine = Vaccine.query.first()
+    if existing_vaccine:
+        print('疫苗数据已存在，跳过初始化')
+        return
+    
+    print('正在初始化疫苗和免疫规划数据...')
+    
+    vaccines_data = [
+        ('乙肝疫苗', 'HepB', '一类', '预防乙型病毒性肝炎', '0.5ml', '肌内注射'),
+        ('卡介苗', 'BCG', '一类', '预防结核病', '0.1ml', '皮内注射'),
+        ('脊髓灰质炎灭活疫苗', 'IPV', '一类', '预防脊髓灰质炎', '0.5ml', '肌内注射'),
+        ('脊髓灰质炎减毒活疫苗', 'bOPV', '一类', '预防脊髓灰质炎', '2滴', '口服'),
+        ('百白破联合疫苗', 'DTaP', '一类', '预防百日咳、白喉、破伤风', '0.5ml', '肌内注射'),
+        ('白破联合疫苗', 'DT', '一类', '预防白喉、破伤风', '0.5ml', '肌内注射'),
+        ('麻腮风联合疫苗', 'MMR', '一类', '预防麻疹、腮腺炎、风疹', '0.5ml', '皮下注射'),
+        ('乙脑减毒活疫苗', 'JE-L', '一类', '预防流行性乙型脑炎', '0.5ml', '皮下注射'),
+        ('A群流脑多糖疫苗', 'MPSV-A', '一类', '预防A群脑膜炎球菌引起的流行性脑脊髓膜炎', '0.5ml', '皮下注射'),
+        ('A群C群流脑多糖疫苗', 'MPSV-AC', '一类', '预防A群、C群脑膜炎球菌引起的流行性脑脊髓膜炎', '0.5ml', '皮下注射'),
+        ('甲肝减毒活疫苗', 'HepA-L', '一类', '预防甲型病毒性肝炎', '1.0ml', '皮下注射'),
+        ('流感疫苗', 'Flu', '二类', '预防流行性感冒', '0.25ml/0.5ml', '肌内注射'),
+        ('水痘疫苗', 'Var', '二类', '预防水痘', '0.5ml', '皮下注射'),
+        ('肺炎球菌疫苗', 'PCV', '二类', '预防肺炎球菌感染', '0.5ml', '肌内注射'),
+        ('手足口病疫苗', 'EV71', '二类', '预防肠道病毒71型引起的手足口病', '0.5ml', '肌内注射'),
+        ('轮状病毒疫苗', 'RV', '二类', '预防轮状病毒引起的婴幼儿腹泻', '2ml/3ml', '口服'),
+    ]
+    
+    vaccine_map = {}
+    for name, code, vtype, desc, dosage, route in vaccines_data:
+        vaccine = Vaccine(
+            name=name,
+            code=code,
+            vaccine_type=vtype,
+            description=desc,
+            dosage=dosage,
+            route=route
+        )
+        db.session.add(vaccine)
+        vaccine_map[code] = vaccine
+    
+    db.session.flush()
+    
+    schedules_data = [
+        ('HepB', 1, 0, '出生时', 0, 1),
+        ('HepB', 2, 1, '1月龄', 30, 2),
+        ('HepB', 3, 6, '6月龄', 150, 3),
+        
+        ('BCG', 1, 0, '出生时', 0, 1),
+        
+        ('IPV', 1, 2, '2月龄', 60, 1),
+        
+        ('bOPV', 1, 3, '3月龄', 30, 2),
+        ('bOPV', 2, 4, '4月龄', 30, 3),
+        ('bOPV', 3, 48, '4周岁', 1460, 4),
+        
+        ('DTaP', 1, 3, '3月龄', 30, 1),
+        ('DTaP', 2, 4, '4月龄', 30, 2),
+        ('DTaP', 3, 5, '5月龄', 30, 3),
+        ('DTaP', 4, 18, '18月龄', 390, 4),
+        
+        ('DT', 1, 72, '6周岁', 1970, 1),
+        
+        ('MMR', 1, 8, '8月龄', 240, 1),
+        ('MMR', 2, 18, '18月龄', 300, 2),
+        
+        ('JE-L', 1, 8, '8月龄', 240, 1),
+        ('JE-L', 2, 24, '2周岁', 480, 2),
+        
+        ('MPSV-A', 1, 6, '6月龄', 180, 1),
+        ('MPSV-A', 2, 9, '9月龄', 90, 2),
+        
+        ('MPSV-AC', 1, 36, '3周岁', 970, 1),
+        ('MPSV-AC', 2, 72, '6周岁', 1080, 2),
+        
+        ('HepA-L', 1, 18, '18月龄', 540, 1),
+    ]
+    
+    for vaccine_code, dose_number, age_months, age_desc, interval_days, priority in schedules_data:
+        vaccine = vaccine_map.get(vaccine_code)
+        if vaccine:
+            schedule = VaccinationSchedule(
+                vaccine_id=vaccine.id,
+                dose_number=dose_number,
+                age_months=age_months,
+                age_description=age_desc,
+                interval_days=interval_days,
+                priority=priority
+            )
+            db.session.add(schedule)
+    
+    db.session.commit()
+    print(f'已初始化 {len(vaccines_data)} 种疫苗和 {len(schedules_data)} 条免疫规划数据')
+
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         init_growth_standards()
         init_default_community()
+        init_vaccines_and_schedules()
         print('数据初始化完成！')

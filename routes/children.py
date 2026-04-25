@@ -55,12 +55,27 @@ def detail(child_id):
     age_years = age_months // 12
     age_months_remaining = age_months % 12
     
+    from models import VaccinationRecord, Reminder
+    
+    vaccination_records = VaccinationRecord.query.filter_by(
+        child_id=child_id,
+        is_valid=True
+    ).order_by(VaccinationRecord.vaccination_date.desc()).limit(5).all()
+    
+    upcoming_reminders = Reminder.query.filter(
+        Reminder.child_id == child_id,
+        Reminder.status.in_(['pending', 'upcoming', 'overdue'])
+    ).order_by(Reminder.due_date).all()
+    
     return render_template('children/detail.html', 
                           child=child,
                           examinations=examinations,
                           age_years=age_years,
                           age_months=age_months,
-                          age_months_remaining=age_months_remaining)
+                          age_months_remaining=age_months_remaining,
+                          vaccination_records=vaccination_records,
+                          upcoming_reminders=upcoming_reminders,
+                          today=today)
 
 @bp.route('/add', methods=['GET', 'POST'])
 @login_required

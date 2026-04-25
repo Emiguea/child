@@ -15,7 +15,7 @@ login_manager.init_app(app)
 login_manager.login_view = 'login'
 login_manager.login_message = '请先登录后再访问此页面'
 
-from models import User, Community, MedicalStaff, Child, GrowthStandard, PhysicalExamination
+from models import User, Community, MedicalStaff, Child, GrowthStandard, PhysicalExamination, Reminder, VaccinationSchedule
 
 def allowed_file(filename):
     return '.' in filename and \
@@ -24,6 +24,9 @@ def allowed_file(filename):
 @app.route('/')
 @login_required
 def index():
+    from datetime import date
+    from routes.vaccinations import update_reminder_status
+    
     child_count = Child.query.filter_by(is_active=True).count()
     exam_count = PhysicalExamination.query.count()
     community_count = Community.query.filter_by(is_active=True).count()
@@ -33,12 +36,30 @@ def index():
         PhysicalExamination.created_at.desc()
     ).limit(10).all()
     
+    update_reminder_status()
+    
+    today = date.today()
+    upcoming_reminders = Reminder.query.filter(
+        Reminder.status.in_(['pending', 'upcoming', 'overdue'])
+    ).order_by(
+        Reminder.due_date
+    ).limit(10).all()
+    
+    pending_count = Reminder.query.filter_by(status='pending').count()
+    upcoming_count = Reminder.query.filter_by(status='upcoming').count()
+    overdue_count = Reminder.query.filter_by(status='overdue').count()
+    
     return render_template('index.html', 
                           child_count=child_count,
                           exam_count=exam_count,
                           community_count=community_count,
                           staff_count=staff_count,
-                          recent_exams=recent_exams)
+                          recent_exams=recent_exams,
+                          upcoming_reminders=upcoming_reminders,
+                          pending_count=pending_count,
+                          upcoming_count=upcoming_count,
+                          overdue_count=overdue_count,
+                          today=today)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -68,12 +89,13 @@ def logout():
     flash('您已成功退出登录', 'info')
     return redirect(url_for('login'))
 
-from routes import children, examinations, statistics, settings
+from routes import children, examinations, statistics, settings, vaccinations
 
 app.register_blueprint(children.bp)
 app.register_blueprint(examinations.bp)
 app.register_blueprint(statistics.bp)
 app.register_blueprint(settings.bp)
+app.register_blueprint(vaccinations.bp)
 
 def create_admin():
     admin = User.query.filter_by(username='admin').first()
