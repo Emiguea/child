@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if exam else '新增' }}体检记录{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('children.list') }}">儿童档案</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('children.detail', child_id=child.id) }}">{{ child.name }}</a></li>
+        <li class="breadcrumb-item active">{{ '编辑' if exam else '新增' }}体检记录</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="bi bi-clipboard2-plus"></i> 
+        {% if exam %}编辑{% else %}新增{% endif %}体检记录
+        <small class="text-muted">- {{ child.name }}</small>
+    </h1>
+    <div>
+        <a href="{{ url_for('children.detail', child_id=child.id) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回
+        </a>
+    </div>
+</div>
+
+<form method="POST">
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="bi bi-calendar-check"></i> 基本信息
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label">体检日期 <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" name="exam_date" required
+                           value="{{ exam.exam_date if exam else today.strftime('%Y-%m-%d') }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">体检医生</label>
+                    <select class="form-select" name="examiner_id">
+                        <option value="">请选择</option>
+                        {% for staff in medical_staff %}
+                        <option value="{{ staff.id }}" {% if exam and exam.examiner_id == staff.id %}selected{% endif %}>
+                            {{ staff.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="bi bi-rulers"></i> 生长发育指标
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <label class="form-label">身高 (cm)</label>
+                    <input type="number" step="0.1" class="form-control" name="height"
+                           value="{{ exam.height if exam and exam.height else '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">体重 (kg)</label>
+                    <input type="number" step="0.01" class="form-control" name="weight"
+                           value="{{ exam.weight if exam and exam.weight else '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">头围 (cm)</label>
+                    <input type="number" step="0.1" class="form-control" name="head_circumference"
+                           value="{{ exam.head_circumference if exam and exam.head_circumference else '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">胸围 (cm)</label>
+                    <input type="number" step="0.1" class="form-control" name="chest_circumference"
+                           value="{{ exam.chest_circumference if exam and exam.chest_circumference else '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">上臂围 (cm)</label>
+                    <input type="number" step="0.1" class="form-control" name="arm_circumference"
+                           value="{{ exam.arm_circumference if exam and exam.arm_circumference else '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">血红蛋白 (g/L)</label>
+                    <input type="number" step="1" class="form-control" name="hemoglobin"
+                           value="{{ exam.hemoglobin if exam and exam.hemoglobin else '' }}">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="bi bi-heart-pulse"></i> 体格检查
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label">皮肤颜色</label>
+                    <input type="text" class="form-control" name="skin_color"
+                           value="{{ exam.skin_color if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">淋巴结</label>
+                    <input type="text" class="form-control" name="lymph_nodes"
+                           value="{{ exam.lymph_nodes if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">头面部</label>
+                    <input type="text" class="form-control" name="head_face"
+                           value="{{ exam.head_face if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">眼</label>
+                    <input type="text" class="form-control" name="eyes"
+                           value="{{ exam.eyes if exam else '' }}" placeholder="正常">
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <label class="form-label">耳</label>
+                    <input type="text" class="form-control" name="ears"
+                           value="{{ exam.ears if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">鼻</label>
+                    <input type="text" class="form-control" name="nose"
+                           value="{{ exam.nose if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">口腔</label>
+                    <input type="text" class="form-control" name="oral_cavity"
+                           value="{{ exam.oral_cavity if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">颈部</label>
+                    <input type="text" class="form-control" name="neck"
+                           value="{{ exam.neck if exam else '' }}" placeholder="正常">
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <label class="form-label">胸部</label>
+                    <input type="text" class="form-control" name="chest"
+                           value="{{ exam.chest if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">肺</label>
+                    <input type="text" class="form-control" name="lungs"
+                           value="{{ exam.lungs if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">心脏</label>
+                    <input type="text" class="form-control" name="heart"
+                           value="{{ exam.heart if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">腹部</label>
+                    <input type="text" class="form-control" name="abdomen"
+                           value="{{ exam.abdomen if exam else '' }}" placeholder="正常">
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <label class="form-label">脊柱</label>
+                    <input type="text" class="form-control" name="spine"
+                           value="{{ exam.spine if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">四肢</label>
+                    <input type="text" class="form-control" name="limbs"
+                           value="{{ exam.limbs if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">外生殖器</label>
+                    <input type="text" class="form-control" name="external_genitalia"
+                           value="{{ exam.external_genitalia if exam else '' }}" placeholder="正常">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">神经系统</label>
+                    <input type="text" class="form-control" name="neurological"
+                           value="{{ exam.neurological if exam else '' }}" placeholder="正常">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="bi bi-journal-text"></i> 其他检查与指导
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label class="form-label">营养状况</label>
+                    <select class="form-select" name="nutritional_status">
+                        <option value="">请选择</option>
+                        <option value="良好" {% if exam and exam.nutritional_status == '良好' %}selected{% endif %}>良好</option>
+                        <option value="中等" {% if exam and exam.nutritional_status == '中等' %}selected{% endif %}>中等</option>
+                        <option value="较差" {% if exam and exam.nutritional_status == '较差' %}selected{% endif %}>较差</option>
+                        <option value="营养不良" {% if exam and exam.nutritional_status == '营养不良' %}selected{% endif %}>营养不良</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">其他实验室检查</label>
+                    <textarea class="form-control" name="other_lab_tests" rows="2">{{ exam.other_lab_tests if exam else '' }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">备注</label>
+                    <textarea class="form-control" name="remarks" rows="2">{{ exam.remarks if exam else '' }}</textarea>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <label class="form-label">喂养指导</label>
+                    <textarea class="form-control" name="feeding_guidance" rows="3">{{ exam.feeding_guidance if exam else '' }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">疾病预防</label>
+                    <textarea class="form-control" name="disease_prevention" rows="3">{{ exam.disease_prevention if exam else '' }}</textarea>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <label class="form-label">发育指导</label>
+                    <textarea class="form-control" name="development_guidance" rows="3">{{ exam.development_guidance if exam else '' }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">转诊建议</label>
+                    <textarea class="form-control" name="referral_suggestion" rows="3">{{ exam.referral_suggestion if exam else '' }}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-check-lg"></i> 保存
+            </button>
+            <a href="{{ url_for('children.detail', child_id=child.id) }}" class="btn btn-outline-secondary btn-lg ms-2">
+                取消
+            </a>
+        </div>
+    </div>
+</form>
+{% endblock %}

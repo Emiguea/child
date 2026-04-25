@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}系统设置 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item active">系统设置</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="bi bi-gear"></i> 系统设置
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-building" style="font-size: 4rem; color: #4e73df;"></i>
+                <h5 class="mt-3 mb-2">社区管理</h5>
+                <p class="text-muted small mb-4">管理所属社区卫生服务机构信息</p>
+                <a href="{{ url_for('settings.communities') }}" class="btn btn-primary">
+                    <i class="bi bi-arrow-right"></i> 进入管理
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-person-badge" style="font-size: 4rem; color: #1cc88a;"></i>
+                <h5 class="mt-3 mb-2">医务人员</h5>
+                <p class="text-muted small mb-4">管理保健医生、护士等医务人员信息</p>
+                <a href="{{ url_for('settings.medical_staff') }}" class="btn btn-success">
+                    <i class="bi bi-arrow-right"></i> 进入管理
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-rulers" style="font-size: 4rem; color: #36b9cc;"></i>
+                <h5 class="mt-3 mb-2">生长标准</h5>
+                <p class="text-muted small mb-4">查看和管理年龄别身高体重评价标准表</p>
+                <a href="{{ url_for('settings.growth_standards') }}" class="btn btn-info">
+                    <i class="bi bi-arrow-right"></i> 查看标准
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    {% if current_user.role == 'admin' %}
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-person-gear" style="font-size: 4rem; color: #f6c23e;"></i>
+                <h5 class="mt-3 mb-2">用户管理</h5>
+                <p class="text-muted small mb-4">管理系统用户账户和权限设置</p>
+                <a href="{{ url_for('settings.users') }}" class="btn btn-warning text-white">
+                    <i class="bi bi-arrow-right"></i> 进入管理
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-info-circle"></i> 系统信息
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted" style="width: 30%;">系统名称</td>
+                        <td><strong>儿童预防保健管理平台</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">当前用户</td>
+                        <td>{{ current_user.real_name or current_user.username }} 
+                            <span class="badge bg-secondary">{{ '管理员' if current_user.role == 'admin' else '工作人员' }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">当前时间</td>
+                        <td>{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-lightbulb"></i> 操作提示</h6>
+                    <ul class="small mb-0">
+                        <li>首次使用系统请先设置社区和医务人员信息</li>
+                        <li>生长标准表基于WHO儿童生长发育标准</li>
+                        <li>管理员可管理系统用户账户</li>
+                        <li>建议定期备份数据库</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
