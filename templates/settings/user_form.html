@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if user else '新增' }}用户 - 系统设置{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.index') }}">系统设置</a></li>
+        {% if is_admin %}
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.users') }}">用户管理</a></li>
+        {% endif %}
+        <li class="breadcrumb-item active">{{ '编辑' if user else '新增' }}用户</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        {% if user %}
+        <i class="bi bi-pencil-square"></i> 编辑用户
+        {% else %}
+        <i class="bi bi-person-plus"></i> 新增用户
+        {% endif %}
+    </h1>
+    <div>
+        {% if is_admin %}
+        <a href="{{ url_for('settings.users') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+        {% else %}
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回首页
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    {% if not user %}
+                    <div class="mb-3">
+                        <label class="form-label">用户名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="username" required
+                               placeholder="请输入登录用户名">
+                    </div>
+                    {% else %}
+                    <div class="mb-3">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                        <small class="text-muted">用户名不可修改</small>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">真实姓名</label>
+                        <input type="text" class="form-control" name="real_name"
+                               value="{{ user.real_name if user else '' }}">
+                    </div>
+                    
+                    {% if is_admin %}
+                    <div class="alert alert-info small">
+                        <i class="bi bi-info-circle"></i> 以下选项仅管理员可编辑
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">角色</label>
+                        <select class="form-select" name="role">
+                            <option value="staff" {% if user and user.role == 'staff' %}selected{% endif %}>工作人员</option>
+                            <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>管理员</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">所属社区</label>
+                        <select class="form-select" name="community_id">
+                            <option value="">请选择</option>
+                            {% for comm in communities %}
+                            <option value="{{ comm.id }}" {% if user and user.community_id == comm.id %}selected{% endif %}>
+                                {{ comm.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    {% if user %}
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
+                                   {% if user.is_active %}checked{% endif %}>
+                            <label class="form-check-label" for="is_active">
+                                账户启用
+                            </label>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">
+                            {% if user %}新密码 (留空则不修改){% else %}密码 <span class="text-danger">*</span>{% endif %}
+                        </label>
+                        <input type="password" class="form-control" name="password"
+                               placeholder="{% if user %}留空则不修改密码{% else %}请输入密码{% endif %}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">确认密码</label>
+                        <input type="password" class="form-control" name="password_confirm"
+                               placeholder="请再次输入密码">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-check-lg"></i> 保存
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

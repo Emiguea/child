@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}工作报表 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item active">工作报表</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="bi bi-file-earmark-text"></i> 工作报表
+    </h1>
+</div>
+
+<div class="card search-form">
+    <form method="GET" action="{{ url_for('statistics.report') }}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">统计起始日期</label>
+                <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">统计截止日期</label>
+                <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 生成报表
+                </button>
+                <a href="{{ url_for('statistics.report') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重置
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-journal-text"></i> 儿童保健工作报表
+            <span class="text-muted small">{{ start_date }} 至 {{ end_date }}</span>
+        </h6>
+        <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+            <i class="bi bi-printer"></i> 打印报表
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-12 text-center">
+                <h3 class="mb-3">儿童预防保健工作统计表</h3>
+                <p class="text-muted">统计周期：{{ start_date }} 至 {{ end_date }}</p>
+            </div>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h5 class="text-primary mb-3">一、体检服务概况</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <td class="bg-light" style="width: 30%;">本周期体检总次数</td>
+                                <td style="width: 20%;"><strong>{{ exam_count }}</strong> 次</td>
+                                <td class="bg-light" style="width: 30%;">接受体检儿童数</td>
+                                <td style="width: 20%;"><strong>{{ unique_children }}</strong> 人</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-light">平均身高</td>
+                                <td><strong>{{ avg_height or '-' }}</strong> cm</td>
+                                <td class="bg-light">平均体重</td>
+                <td><strong>{{ avg_weight or '-' }}</strong> kg</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5 class="text-primary mb-3">二、体重评价分布</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>评价等级</th>
+                                <th>人数</th>
+                                <th>占比</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set total_eval = eval_summary.values()|sum %}
+                            {% for level, count in eval_summary.items() %}
+                            <tr>
+                                <td>
+                                    {% if level == '下' %}
+                                    <span class="badge bg-danger">{{ level }}</span>
+                                    {% elif level == '中下' %}
+                                    <span class="badge bg-warning">{{ level }}</span>
+                                    {% elif level == '中' %}
+                                    <span class="badge bg-success">{{ level }}</span>
+                                    {% elif level == '中上' %}
+                                    <span class="badge bg-info">{{ level }}</span>
+                                    {% elif level == '上' %}
+                                    <span class="badge bg-primary">{{ level }}</span>
+                                    {% else %}
+                                    {{ level }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ count }}</td>
+                                <td>{{ (count / total_eval * 100)|round(1) if total_eval > 0 else 0 }}%</td>
+                            </tr>
+                            {% endfor %}
+                            {% if not eval_summary %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">暂无评价数据</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <h5 class="text-primary mb-3">三、血红蛋白检测情况</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>检测结果</th>
+                                <th>人数</th>
+                                <th>占比</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set total_hb = hemoglobin_summary.values()|sum %}
+                            {% for level, count in hemoglobin_summary.items() %}
+                            <tr>
+                                <td>
+                                    {% if level == '贫血' or level == '轻度贫血' %}
+                                    <span class="badge bg-danger">{{ level }}</span>
+                                    {% else %}
+                                    <span class="badge bg-success">{{ level }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ count }}</td>
+                                <td>{{ (count / total_hb * 100)|round(1) if total_hb > 0 else 0 }}%</td>
+                            </tr>
+                            {% endfor %}
+                            {% if not hemoglobin_summary %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">暂无血红蛋白检测数据</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h5 class="text-primary mb-3">四、各社区体检情况</h5>
+                {% if community_reports %}
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>社区名称</th>
+                                <th>体检儿童数</th>
+                                <th>体检次数</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in community_reports %}
+                            <tr>
+                                <td>{{ report.name }}</td>
+                                <td>{{ report.children_count }}</td>
+                                <td>{{ report.exams_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    暂无各社区体检数据
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    <strong>说明：</strong>
+                    本报表数据基于所选时间范围内的体检记录生成。体重评价依据WHO儿童生长标准进行评估。
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <p>制表人：________________</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <p>审核人：________________</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <p>制表日期：{{ now.strftime('%Y-%m-%d') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

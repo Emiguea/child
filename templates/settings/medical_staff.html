@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}医务人员 - 系统设置{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.index') }}">系统设置</a></li>
+        <li class="breadcrumb-item active">医务人员</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="bi bi-person-badge"></i> 医务人员管理
+    </h1>
+    <a href="{{ url_for('settings.add_medical_staff') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> 新增医务人员
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">医务人员列表</h6>
+    </div>
+    <div class="card-body">
+        {% if staff_list %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>工号</th>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>职称</th>
+                        <th>科室</th>
+                        <th>联系电话</th>
+                        <th>所属社区</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for staff in staff_list %}
+                    <tr>
+                        <td>{{ staff.staff_no or '-' }}</td>
+                        <td><strong>{{ staff.name }}</strong></td>
+                        <td>{{ staff.gender or '-' }}</td>
+                        <td>{{ staff.title or '-' }}</td>
+                        <td>{{ staff.department or '-' }}</td>
+                        <td>{{ staff.phone or '-' }}</td>
+                        <td>{{ staff.community.name if staff.community else '-' }}</td>
+                        <td>
+                            {% if staff.is_active %}
+                            <span class="badge bg-success">在职</span>
+                            {% else %}
+                            <span class="badge bg-secondary">离职</span>
+                            {% endif %}
+                        </td>
+                        <td class="action-btns">
+                            <a href="{{ url_for('settings.edit_medical_staff', staff_id=staff.id) }}" class="btn btn-sm btn-outline-primary" title="编辑">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('settings.delete_medical_staff', staff_id=staff.id) }}" 
+                                  style="display:inline;" 
+                                  onsubmit="return confirm('确定要删除该医务人员吗？如果有相关体检记录将无法删除。')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-person-badge" style="font-size: 3rem;"></i>
+            <p class="mt-3">暂无医务人员数据</p>
+            <a href="{{ url_for('settings.add_medical_staff') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> 新增第一个医务人员
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

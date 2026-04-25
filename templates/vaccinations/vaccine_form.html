@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if vaccine else '添加' }}疫苗 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('vaccinations.vaccine_list') }}">疫苗管理</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ '编辑' if vaccine else '添加' }}疫苗</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">{{ '编辑' if vaccine else '添加' }}疫苗</h1>
+    <div>
+        <a href="{{ url_for('vaccinations.vaccine_list') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回疫苗列表
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-archive"></i> 疫苗基本信息
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label"><span class="text-danger">*</span> 疫苗名称</label>
+                <input type="text" class="form-control" name="name" 
+                       value="{{ vaccine.name if vaccine else '' }}" placeholder="请输入疫苗名称" required>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">疫苗编码</label>
+                <input type="text" class="form-control" name="code" 
+                       value="{{ vaccine.code if vaccine else '' }}" placeholder="请输入疫苗编码">
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">疫苗类型</label>
+                <select class="form-select" name="vaccine_type">
+                    <option value="一类" {% if vaccine and vaccine.vaccine_type == '一类' %}selected{% endif %}>一类疫苗（免费）</option>
+                    <option value="二类" {% if vaccine and vaccine.vaccine_type == '二类' %}selected{% endif %}>二类疫苗（自费）</option>
+                </select>
+            </div>
+            
+            <div class="col-md-6">
+                <label class="form-label">生产厂家</label>
+                <input type="text" class="form-control" name="manufacturer" 
+                       value="{{ vaccine.manufacturer if vaccine else '' }}" placeholder="请输入生产厂家">
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">剂量</label>
+                <input type="text" class="form-control" name="dosage" 
+                       value="{{ vaccine.dosage if vaccine else '' }}" placeholder="如：0.5ml">
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">接种途径</label>
+                <select class="form-select" name="route">
+                    <option value="">请选择</option>
+                    <option value="肌内注射" {% if vaccine and vaccine.route == '肌内注射' %}selected{% endif %}>肌内注射</option>
+                    <option value="皮下注射" {% if vaccine and vaccine.route == '皮下注射' %}selected{% endif %}>皮下注射</option>
+                    <option value="皮内注射" {% if vaccine and vaccine.route == '皮内注射' %}selected{% endif %}>皮内注射</option>
+                    <option value="口服" {% if vaccine and vaccine.route == '口服' %}selected{% endif %}>口服</option>
+                    <option value="外用" {% if vaccine and vaccine.route == '外用' %}selected{% endif %}>外用</option>
+                </select>
+            </div>
+            
+            <div class="col-md-12">
+                <label class="form-label">疫苗说明</label>
+                <textarea class="form-control" name="description" rows="3" 
+                          placeholder="请输入疫苗说明">{{ vaccine.description if vaccine else '' }}</textarea>
+            </div>
+            
+            <div class="col-md-6">
+                <label class="form-label">禁忌症</label>
+                <textarea class="form-control" name="contraindications" rows="3" 
+                          placeholder="请输入禁忌症">{{ vaccine.contraindications if vaccine else '' }}</textarea>
+            </div>
+            
+            <div class="col-md-6">
+                <label class="form-label">常见不良反应</label>
+                <textarea class="form-control" name="adverse_reactions" rows="3" 
+                          placeholder="请输入常见不良反应">{{ vaccine.adverse_reactions if vaccine else '' }}</textarea>
+            </div>
+            
+            <div class="col-12">
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> 保存
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

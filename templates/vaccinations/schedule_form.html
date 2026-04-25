@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if schedule else '添加' }}免疫规划 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('vaccinations.schedule_list') }}">免疫规划</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ '编辑' if schedule else '添加' }}免疫规划</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">{{ '编辑' if schedule else '添加' }}免疫规划</h1>
+    <div>
+        <a href="{{ url_for('vaccinations.schedule_list') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回免疫规划列表
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-calendar3"></i> 免疫规划信息
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label"><span class="text-danger">*</span> 疫苗</label>
+                <select class="form-select" name="vaccine_id" required>
+                    <option value="">请选择疫苗</option>
+                    {% for vaccine in vaccines %}
+                    <option value="{{ vaccine.id }}" {% if schedule and schedule.vaccine_id == vaccine.id %}selected{% endif %}>
+                        {{ vaccine.name }} ({{ vaccine.vaccine_type }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-6">
+                <label class="form-label">剂次</label>
+                <select class="form-select" name="dose_number">
+                    {% for i in range(1, 6) %}
+                    <option value="{{ i }}" {% if schedule and schedule.dose_number == i %}selected{% endif %}>
+                        第{{ i }}剂
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label"><span class="text-danger">*</span> 接种月龄</label>
+                <input type="number" class="form-control" name="age_months" 
+                       value="{{ schedule.age_months if schedule else '' }}" placeholder="请输入接种月龄" required min="0">
+                <small class="text-muted">例如：出生时为0月龄，1月龄为1</small>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">接种说明</label>
+                <input type="text" class="form-control" name="age_description" 
+                       value="{{ schedule.age_description if schedule else '' }}" placeholder="如：出生时、1月龄、6月龄">
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">间隔天数（与上一剂）</label>
+                <input type="number" class="form-control" name="interval_days" 
+                       value="{{ schedule.interval_days if schedule else '' }}" placeholder="请输入间隔天数" min="0">
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">优先级</label>
+                <input type="number" class="form-control" name="priority" 
+                       value="{{ schedule.priority if schedule else 0 }}" placeholder="数字越小优先级越高">
+                <small class="text-muted">用于排序，0为最高优先级</small>
+            </div>
+            
+            <div class="col-md-9 d-flex align-items-end">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="is_booster" name="is_booster"
+                           {% if schedule and schedule.is_booster %}checked{% endif %}>
+                    <label class="form-check-label" for="is_booster">
+                        这是加强针
+                    </label>
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <div class="alert alert-info small">
+                    <i class="bi bi-info-circle"></i> <strong>提示：</strong>
+                    免疫规划是根据国家免疫规划程序设置的疫苗接种时间表。系统会根据儿童的出生日期和免疫规划自动计算下次接种时间，并在到期前生成提醒。
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> 保存
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

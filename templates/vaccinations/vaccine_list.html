@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}疫苗管理 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('vaccinations.list') }}">接种记录</a></li>
+        <li class="breadcrumb-item active" aria-current="page">疫苗管理</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">疫苗管理</h1>
+    <div class="action-btns">
+        <a href="{{ url_for('vaccinations.add_vaccine') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg"></i> 添加疫苗
+        </a>
+        <a href="{{ url_for('vaccinations.list') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回接种记录
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">疫苗名称</label>
+                <input type="text" class="form-control" name="name" value="{{ name }}" placeholder="请输入疫苗名称">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">疫苗类型</label>
+                <select class="form-select" name="vaccine_type">
+                    <option value="">全部</option>
+                    <option value="一类" {% if vaccine_type == '一类' %}selected{% endif %}>一类疫苗</option>
+                    <option value="二类" {% if vaccine_type == '二类' %}selected{% endif %}>二类疫苗</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{{ url_for('vaccinations.vaccine_list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重置
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-archive"></i> 疫苗列表
+        </h6>
+        <span class="badge bg-primary">{{ vaccines|length }} 种疫苗</span>
+    </div>
+    <div class="card-body">
+        {% if vaccines %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>疫苗名称</th>
+                        <th>编码</th>
+                        <th>类型</th>
+                        <th>生产厂家</th>
+                        <th>剂量</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vaccine in vaccines %}
+                    <tr>
+                        <td>{{ vaccine.name }}</td>
+                        <td>{{ vaccine.code or '-' }}</td>
+                        <td>
+                            {% if vaccine.vaccine_type == '一类' %}
+                            <span class="badge bg-primary">{{ vaccine.vaccine_type }}</span>
+                            {% else %}
+                            <span class="badge bg-info">{{ vaccine.vaccine_type }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ vaccine.manufacturer or '-' }}</td>
+                        <td>{{ vaccine.dosage or '-' }}</td>
+                        <td>
+                            {% if vaccine.is_active %}
+                            <span class="badge bg-success">启用</span>
+                            {% else %}
+                            <span class="badge bg-danger">禁用</span>
+                            {% endif %}
+                        </td>
+                        <td class="action-btns">
+                            <a href="{{ url_for('vaccinations.edit_vaccine', vaccine_id=vaccine.id) }}" class="btn btn-sm btn-outline-secondary" title="编辑">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('vaccinations.toggle_vaccine', vaccine_id=vaccine.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm {% if vaccine.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}" 
+                                        title="{% if vaccine.is_active %}禁用{% else %}启用{% endif %}">
+                                    {% if vaccine.is_active %}
+                                    <i class="bi bi-ban"></i>
+                                    {% else %}
+                                    <i class="bi bi-check-circle"></i>
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('vaccinations.vaccine_list', page=pagination.prev_num, name=name, vaccine_type=vaccine_type) }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% for page_num in pagination.iter_pages() %}
+                {% if page_num %}
+                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('vaccinations.vaccine_list', page=page_num, name=name, vaccine_type=vaccine_type) }}">
+                        {{ page_num }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('vaccinations.vaccine_list', page=pagination.next_num, name=name, vaccine_type=vaccine_type) }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-archive" style="font-size: 3rem;"></i>
+            <p class="mt-3">暂无疫苗数据</p>
+            <a href="{{ url_for('vaccinations.add_vaccine') }}" class="btn btn-primary mt-2">
+                <i class="bi bi-plus-lg"></i> 添加第一种疫苗
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

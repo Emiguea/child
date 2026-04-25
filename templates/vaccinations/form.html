@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if record else '添加' }}接种记录 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('vaccinations.list') }}">接种记录</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ '编辑' if record else '添加' }}接种记录</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">{{ '编辑' if record else '添加' }}接种记录</h1>
+    <div>
+        <a href="{{ url_for('vaccinations.child_vaccinations', child_id=child.id) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回儿童疫苗记录
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-person"></i> 儿童信息
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>姓名：</strong>{{ child.name }}
+            </div>
+            <div class="col-md-3">
+                <strong>性别：</strong>{{ child.gender }}
+            </div>
+            <div class="col-md-3">
+                <strong>出生日期：</strong>{{ child.birth_date }}
+            </div>
+            <div class="col-md-3">
+                <strong>当前月龄：</strong>{{ age_months }}个月
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-clipboard-plus"></i> 接种信息
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label"><span class="text-danger">*</span> 疫苗名称</label>
+                <select class="form-select" name="vaccine_id" required>
+                    <option value="">请选择疫苗</option>
+                    {% for vaccine in vaccines %}
+                    <option value="{{ vaccine.id }}" {% if record and record.vaccine_id == vaccine.id %}selected{% endif %}>
+                        {{ vaccine.name }} ({{ vaccine.vaccine_type }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-6">
+                <label class="form-label">免疫规划</label>
+                <select class="form-select" name="schedule_id">
+                    <option value="">请选择免疫规划（可选）</option>
+                    {% for schedule in schedules %}
+                    <option value="{{ schedule.id }}" {% if record and record.schedule_id == schedule.id %}selected{% endif %}>
+                        {{ schedule.vaccine.name }} - {{ schedule.age_description }} (第{{ schedule.dose_number }}剂)
+                    </option>
+                    {% endfor %}
+                </select>
+                <small class="text-muted">选择免疫规划后，系统会自动更新提醒状态</small>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label"><span class="text-danger">*</span> 接种日期</label>
+                <input type="date" class="form-control" name="vaccination_date" 
+                       value="{{ record.vaccination_date if record else today }}" required>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">剂次</label>
+                <select class="form-select" name="dose_number">
+                    {% for i in range(1, 6) %}
+                    <option value="{{ i }}" {% if record and record.dose_number == i %}selected{% endif %}>
+                        第{{ i }}剂
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">接种人员</label>
+                <select class="form-select" name="vaccinator_id">
+                    <option value="">请选择接种人员</option>
+                    {% for staff in medical_staff %}
+                    <option value="{{ staff.id }}" {% if record and record.vaccinator_id == staff.id %}selected{% endif %}>
+                        {{ staff.name }} ({{ staff.title or staff.department or '' }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">批号</label>
+                <input type="text" class="form-control" name="batch_number" 
+                       value="{{ record.batch_number if record else '' }}" placeholder="请输入疫苗批号">
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">生产厂家</label>
+                <input type="text" class="form-control" name="manufacturer" 
+                       value="{{ record.manufacturer if record else '' }}" placeholder="请输入生产厂家">
+            </div>
+            
+            <div class="col-md-4">
+                <label class="form-label">接种部位</label>
+                <select class="form-select" name="vaccination_site">
+                    <option value="">请选择接种部位</option>
+                    <option value="左上臂" {% if record and record.vaccination_site == '左上臂' %}selected{% endif %}>左上臂</option>
+                    <option value="右上臂" {% if record and record.vaccination_site == '右上臂' %}selected{% endif %}>右上臂</option>
+                    <option value="左大腿" {% if record and record.vaccination_site == '左大腿' %}selected{% endif %}>左大腿</option>
+                    <option value="右大腿" {% if record and record.vaccination_site == '右大腿' %}selected{% endif %}>右大腿</option>
+                    <option value="臀部" {% if record and record.vaccination_site == '臀部' %}selected{% endif %}>臀部</option>
+                    <option value="其他" {% if record and record.vaccination_site == '其他' %}selected{% endif %}>其他</option>
+                </select>
+            </div>
+            
+            <div class="col-md-12">
+                <label class="form-label">不良反应</label>
+                <textarea class="form-control" name="adverse_reaction" rows="3" 
+                          placeholder="如有不良反应请详细描述">{{ record.adverse_reaction if record else '' }}</textarea>
+            </div>
+            
+            <div class="col-md-12">
+                <label class="form-label">备注</label>
+                <textarea class="form-control" name="remarks" rows="2" 
+                          placeholder="其他需要记录的信息">{{ record.remarks if record else '' }}</textarea>
+            </div>
+            
+            <div class="col-12">
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> 保存
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
