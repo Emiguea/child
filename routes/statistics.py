@@ -6,6 +6,7 @@ from flask_login import login_required
 from sqlalchemy import func
 from extensions import db
 from models import Child, PhysicalExamination, Community
+from utils.security import sanitize_search_query
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -23,8 +24,8 @@ def index():
     today = date.today()
     first_day = date(today.year, 1, 1)
     
-    start_date = request.args.get('start_date', first_day.strftime('%Y-%m-%d'))
-    end_date = request.args.get('end_date', today.strftime('%Y-%m-%d'))
+    start_date = sanitize_search_query(request.args.get('start_date', first_day.strftime('%Y-%m-%d')))
+    end_date = sanitize_search_query(request.args.get('end_date', today.strftime('%Y-%m-%d')))
     
     try:
         start = datetime.strptime(start_date, '%Y-%m-%d').date()
@@ -292,8 +293,8 @@ def report():
     today = date.today()
     first_day = date(today.year, 1, 1)
     
-    start_date = request.args.get('start_date', first_day.strftime('%Y-%m-%d'))
-    end_date = request.args.get('end_date', today.strftime('%Y-%m-%d'))
+    start_date = sanitize_search_query(request.args.get('start_date', first_day.strftime('%Y-%m-%d')))
+    end_date = sanitize_search_query(request.args.get('end_date', today.strftime('%Y-%m-%d')))
     
     try:
         start = datetime.strptime(start_date, '%Y-%m-%d').date()

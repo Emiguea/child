@@ -5,6 +5,7 @@ from werkzeug.utils import secure_filename
 from datetime import datetime, date
 from extensions import db
 from models import Child, Community, PhysicalExamination
+from utils.security import sanitize_search_query, validate_name, validate_id_card, validate_phone, validate_text
 
 bp = Blueprint('children', __name__, url_prefix='/children')
 
@@ -14,10 +15,10 @@ def list():
     page = request.args.get('page', 1, type=int)
     per_page = current_app.config['PAGE_SIZE']
     
-    name = request.args.get('name', '').strip()
-    start_date = request.args.get('start_date', '')
-    end_date = request.args.get('end_date', '')
-    gender = request.args.get('gender', '')
+    name = sanitize_search_query(request.args.get('name', ''))
+    start_date = sanitize_search_query(request.args.get('start_date', ''))
+    end_date = sanitize_search_query(request.args.get('end_date', ''))
+    gender = sanitize_search_query(request.args.get('gender', ''))
     
     query = Child.query.filter_by(is_active=True)
     

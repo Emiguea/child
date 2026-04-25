@@ -5,6 +5,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from flask_login import login_required
 from extensions import db
 from models import Child, PhysicalExamination, MedicalStaff, GrowthStandard
+from utils.security import sanitize_search_query
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -39,9 +40,9 @@ def list():
     page = request.args.get('page', 1, type=int)
     per_page = 20
     
-    child_name = request.args.get('child_name', '').strip()
-    start_date = request.args.get('start_date', '')
-    end_date = request.args.get('end_date', '')
+    child_name = sanitize_search_query(request.args.get('child_name', ''))
+    start_date = sanitize_search_query(request.args.get('start_date', ''))
+    end_date = sanitize_search_query(request.args.get('end_date', ''))
     
     query = PhysicalExamination.query.join(Child)
     

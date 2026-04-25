@@ -3,6 +3,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from flask_login import login_required
 from extensions import db
 from models import Child, Vaccine, VaccinationSchedule, VaccinationRecord, Reminder, MedicalStaff
+from utils.security import sanitize_search_query, sanitize_input, validate_text
 
 bp = Blueprint('vaccinations', __name__, url_prefix='/vaccinations')
 
@@ -91,10 +92,10 @@ def list():
     page = request.args.get('page', 1, type=int)
     per_page = current_app.config.get('PAGE_SIZE', 20)
     
-    child_name = request.args.get('child_name', '').strip()
-    vaccine_name = request.args.get('vaccine_name', '').strip()
-    start_date = request.args.get('start_date', '')
-    end_date = request.args.get('end_date', '')
+    child_name = sanitize_search_query(request.args.get('child_name', ''))
+    vaccine_name = sanitize_search_query(request.args.get('vaccine_name', ''))
+    start_date = sanitize_search_query(request.args.get('start_date', ''))
+    end_date = sanitize_search_query(request.args.get('end_date', ''))
     
     query = VaccinationRecord.query.join(Child).join(Vaccine)
     
@@ -323,8 +324,8 @@ def vaccine_list():
     page = request.args.get('page', 1, type=int)
     per_page = current_app.config.get('PAGE_SIZE', 20)
     
-    name = request.args.get('name', '').strip()
-    vaccine_type = request.args.get('vaccine_type', '')
+    name = sanitize_search_query(request.args.get('name', ''))
+    vaccine_type = sanitize_search_query(request.args.get('vaccine_type', ''))
     
     query = Vaccine.query
     
@@ -444,7 +445,7 @@ def schedule_list():
     page = request.args.get('page', 1, type=int)
     per_page = current_app.config.get('PAGE_SIZE', 20)
     
-    vaccine_name = request.args.get('vaccine_name', '').strip()
+    vaccine_name = sanitize_search_query(request.args.get('vaccine_name', ''))
     age_months = request.args.get('age_months', type=int)
     
     query = VaccinationSchedule.query.join(Vaccine)
@@ -559,10 +560,10 @@ def reminder_list():
     page = request.args.get('page', 1, type=int)
     per_page = current_app.config.get('PAGE_SIZE', 20)
     
-    status = request.args.get('status', '')
-    child_name = request.args.get('child_name', '').strip()
-    start_date = request.args.get('start_date', '')
-    end_date = request.args.get('end_date', '')
+    status = sanitize_search_query(request.args.get('status', ''))
+    child_name = sanitize_search_query(request.args.get('child_name', ''))
+    start_date = sanitize_search_query(request.args.get('start_date', ''))
+    end_date = sanitize_search_query(request.args.get('end_date', ''))
     
     query = Reminder.query.join(Child).outerjoin(Vaccine)
     
