@@ -4,7 +4,7 @@ from flask_login import login_required
 from extensions import db
 from models import (VaccinationClinic, VaccineInventory, Vaccine, VaccineAlternative,
                     Child, VaccinationRecord, Reminder, Community)
-from utils.security import sanitize_search_query, sanitize_input, validate_text
+from utils.security import sanitize_search_query, sanitize_input, validate_text, parse_date_safe, validate_date
 
 bp = Blueprint('clinics', __name__, url_prefix='/clinics')
 
@@ -176,14 +176,14 @@ def add_inventory(clinic_id):
         
         expiration_date = None
         if expiration_date_str:
-            try:
-                expiration_date = datetime.strptime(expiration_date_str, '%Y-%m-%d').date()
-            except ValueError:
-                flash('有效期格式错误', 'danger')
+            is_valid, result = validate_date(expiration_date_str, allow_empty=True)
+            if not is_valid:
+                flash(result, 'danger')
                 return render_template('clinics/inventory_form.html',
                                       clinic=clinic,
                                       vaccines=vaccines,
                                       inventory=None)
+            expiration_date = result
         
         inventory = VaccineInventory(
             clinic_id=clinic_id,
@@ -240,14 +240,14 @@ def edit_inventory(inventory_id):
         
         expiration_date = inventory.expiration_date
         if expiration_date_str:
-            try:
-                expiration_date = datetime.strptime(expiration_date_str, '%Y-%m-%d').date()
-            except ValueError:
-                flash('有效期格式错误', 'danger')
+            is_valid, result = validate_date(expiration_date_str, allow_empty=True)
+            if not is_valid:
+                flash(result, 'danger')
                 return render_template('clinics/inventory_form.html',
                                       clinic=clinic,
                                       vaccines=vaccines,
                                       inventory=inventory)
+            expiration_date = result
         
         inventory.vaccine_id = vaccine_id
         inventory.batch_number = batch_number

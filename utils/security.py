@@ -1,8 +1,68 @@
 import re
+from datetime import datetime
 from functools import wraps
 from flask import flash, redirect, url_for, abort
 from flask_login import current_user
 from markupsafe import escape, Markup
+
+
+def parse_date_safe(date_str, fmt='%Y-%m-%d', default=None):
+    """
+    安全地解析日期字符串，不会抛出异常
+    如果解析失败，返回默认值
+    
+    参数:
+        date_str: 日期字符串
+        fmt: 日期格式，默认为 '%Y-%m-%d'
+        default: 解析失败时返回的默认值
+    
+    返回:
+        解析成功返回 date 对象，失败返回 default
+    """
+    if not date_str:
+        return default
+    
+    date_str = str(date_str).strip()
+    if not date_str:
+        return default
+    
+    try:
+        return datetime.strptime(date_str, fmt).date()
+    except (ValueError, TypeError):
+        return default
+
+
+def validate_date(date_str, fmt='%Y-%m-%d', allow_empty=True):
+    """
+    验证日期格式是否正确
+    返回 (is_valid, result_or_error_message)
+    
+    参数:
+        date_str: 日期字符串
+        fmt: 日期格式
+        allow_empty: 是否允许为空
+    
+    返回:
+        (True, date对象) 或 (False, 错误信息)
+    """
+    if not date_str:
+        if allow_empty:
+            return True, None
+        else:
+            return False, '日期不能为空'
+    
+    date_str = str(date_str).strip()
+    if not date_str:
+        if allow_empty:
+            return True, None
+        else:
+            return False, '日期不能为空'
+    
+    try:
+        parsed_date = datetime.strptime(date_str, fmt).date()
+        return True, parsed_date
+    except ValueError as e:
+        return False, f'日期格式不正确，请使用 {fmt.replace("%Y", "年").replace("%m", "月").replace("%d", "日")} 格式（如：2024-01-15）'
 
 
 def admin_required(f):

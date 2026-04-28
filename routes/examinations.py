@@ -5,7 +5,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from flask_login import login_required
 from extensions import db
 from models import Child, PhysicalExamination, MedicalStaff, GrowthStandard
-from utils.security import sanitize_search_query
+from utils.security import sanitize_search_query, parse_date_safe, validate_date
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -48,10 +48,14 @@ def list():
     
     if child_name:
         query = query.filter(Child.name.like(f'%{child_name}%'))
-    if start_date:
-        query = query.filter(PhysicalExamination.exam_date >= datetime.strptime(start_date, '%Y-%m-%d').date())
-    if end_date:
-        query = query.filter(PhysicalExamination.exam_date <= datetime.strptime(end_date, '%Y-%m-%d').date())
+    
+    start_date_obj = parse_date_safe(start_date)
+    if start_date_obj:
+        query = query.filter(PhysicalExamination.exam_date >= start_date_obj)
+    
+    end_date_obj = parse_date_safe(end_date)
+    if end_date_obj:
+        query = query.filter(PhysicalExamination.exam_date <= end_date_obj)
     
     pagination = query.order_by(PhysicalExamination.exam_date.desc()).paginate(page=page, per_page=per_page, error_out=False)
     examinations = pagination.items
@@ -74,15 +78,15 @@ def add(child_id):
     
     if request.method == 'POST':
         exam_date_str = request.form.get('exam_date', '')
-        try:
-            exam_date = datetime.strptime(exam_date_str, '%Y-%m-%d').date()
-        except ValueError:
-            flash('体检日期格式错误', 'danger')
+        is_valid, result = validate_date(exam_date_str, allow_empty=False)
+        if not is_valid:
+            flash(result, 'danger')
             return render_template('examinations/form.html',
                                   child=child,
                                   medical_staff=medical_staff,
                                   exam=None)
         
+        exam_date = result
         exam_age_months = calculate_age_months(child.birth_date, exam_date)
         
         weight = request.form.get('weight', type=float)
@@ -202,15 +206,15 @@ def edit(exam_id):
     
     if request.method == 'POST':
         exam_date_str = request.form.get('exam_date', '')
-        try:
-            exam.exam_date = datetime.strptime(exam_date_str, '%Y-%m-%d').date()
-        except ValueError:
-            flash('体检日期格式错误', 'danger')
+        is_valid, result = validate_date(exam_date_str, allow_empty=False)
+        if not is_valid:
+            flash(result, 'danger')
             return render_template('examinations/form.html',
                                   child=child,
                                   medical_staff=medical_staff,
                                   exam=exam)
         
+        exam.exam_date = result
         exam_age_months = calculate_age_months(child.birth_date, exam.exam_date)
         
         exam.weight = request.form.get('weight', type=float)

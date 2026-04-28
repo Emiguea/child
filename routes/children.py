@@ -5,7 +5,7 @@ from werkzeug.utils import secure_filename
 from datetime import datetime, date
 from extensions import db
 from models import Child, Community, PhysicalExamination
-from utils.security import sanitize_search_query, validate_name, validate_id_card, validate_phone, validate_text
+from utils.security import sanitize_search_query, validate_name, validate_id_card, validate_phone, validate_text, parse_date_safe, validate_date
 
 bp = Blueprint('children', __name__, url_prefix='/children')
 
@@ -26,10 +26,14 @@ def list():
         query = query.filter(Child.name.like(f'%{name}%'))
     if gender:
         query = query.filter_by(gender=gender)
-    if start_date:
-        query = query.filter(Child.birth_date >= datetime.strptime(start_date, '%Y-%m-%d').date())
-    if end_date:
-        query = query.filter(Child.birth_date <= datetime.strptime(end_date, '%Y-%m-%d').date())
+    
+    start_date_obj = parse_date_safe(start_date)
+    if start_date_obj:
+        query = query.filter(Child.birth_date >= start_date_obj)
+    
+    end_date_obj = parse_date_safe(end_date)
+    if end_date_obj:
+        query = query.filter(Child.birth_date <= end_date_obj)
     
     pagination = query.order_by(Child.created_at.desc()).paginate(page=page, per_page=per_page, error_out=False)
     children = pagination.items
@@ -108,13 +112,14 @@ def add():
                                   communities=communities,
                                   child=None)
         
-        try:
-            birth_date = datetime.strptime(birth_date_str, '%Y-%m-%d').date()
-        except ValueError:
-            flash('出生日期格式错误', 'danger')
+        is_valid, result = validate_date(birth_date_str, allow_empty=False)
+        if not is_valid:
+            flash(result, 'danger')
             return render_template('children/form.html', 
                                   communities=communities,
                                   child=None)
+        
+        birth_date = result
         
         if id_card:
             existing = Child.query.filter_by(id_card=id_card).first()
@@ -197,13 +202,14 @@ def edit(child_id):
                                   communities=communities,
                                   child=child)
         
-        try:
-            child.birth_date = datetime.strptime(birth_date_str, '%Y-%m-%d').date()
-        except ValueError:
-            flash('出生日期格式错误', 'danger')
+        is_valid, result = validate_date(birth_date_str, allow_empty=False)
+        if not is_valid:
+            flash(result, 'danger')
             return render_template('children/form.html', 
                                   communities=communities,
                                   child=child)
+        
+        child.birth_date = result
         
         if 'photo' in request.files:
             file = request.files['photo']

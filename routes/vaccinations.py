@@ -3,7 +3,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from flask_login import login_required
 from extensions import db
 from models import Child, Vaccine, VaccinationSchedule, VaccinationRecord, Reminder, MedicalStaff, VaccineAlternative, VaccineInventory, Community
-from utils.security import sanitize_search_query, sanitize_input, validate_text
+from utils.security import sanitize_search_query, sanitize_input, validate_text, parse_date_safe, validate_date
 from utils.pdf_generator import generate_vaccination_certificate_pdf
 
 bp = Blueprint('vaccinations', __name__, url_prefix='/vaccinations')
@@ -104,10 +104,14 @@ def list():
         query = query.filter(Child.name.like(f'%{child_name}%'))
     if vaccine_name:
         query = query.filter(Vaccine.name.like(f'%{vaccine_name}%'))
-    if start_date:
-        query = query.filter(VaccinationRecord.vaccination_date >= datetime.strptime(start_date, '%Y-%m-%d').date())
-    if end_date:
-        query = query.filter(VaccinationRecord.vaccination_date <= datetime.strptime(end_date, '%Y-%m-%d').date())
+    
+    start_date_obj = parse_date_safe(start_date)
+    if start_date_obj:
+        query = query.filter(VaccinationRecord.vaccination_date >= start_date_obj)
+    
+    end_date_obj = parse_date_safe(end_date)
+    if end_date_obj:
+        query = query.filter(VaccinationRecord.vaccination_date <= end_date_obj)
     
     pagination = query.order_by(VaccinationRecord.vaccination_date.desc()).paginate(
         page=page, per_page=per_page, error_out=False
@@ -183,10 +187,9 @@ def add_record(child_id):
                                   record=None,
                                   today=today)
         
-        try:
-            vaccination_date = datetime.strptime(vaccination_date_str, '%Y-%m-%d').date()
-        except ValueError:
-            flash('接种日期格式错误', 'danger')
+        is_valid, result = validate_date(vaccination_date_str, allow_empty=False)
+        if not is_valid:
+            flash(result, 'danger')
             return render_template('vaccinations/form.html',
                                   child=child,
                                   vaccines=vaccines,
@@ -195,7 +198,7 @@ def add_record(child_id):
                                   record=None,
                                   today=today)
         
-        vaccine = Vaccine.query.get(vaccine_id)
+        vaccination_date = result
         vaccinator = MedicalStaff.query.get(vaccinator_id) if vaccinator_id else None
         
         record = VaccinationRecord(
@@ -273,10 +276,9 @@ def edit_record(record_id):
                                   medical_staff=medical_staff,
                                   record=record)
         
-        try:
-            record.vaccination_date = datetime.strptime(vaccination_date_str, '%Y-%m-%d').date()
-        except ValueError:
-            flash('接种日期格式错误', 'danger')
+        is_valid, result = validate_date(vaccination_date_str, allow_empty=False)
+        if not is_valid:
+            flash(result, 'danger')
             return render_template('vaccinations/form.html',
                                   child=child,
                                   vaccines=vaccines,
@@ -284,7 +286,7 @@ def edit_record(record_id):
                                   medical_staff=medical_staff,
                                   record=record)
         
-        vaccine = Vaccine.query.get(vaccine_id)
+        record.vaccination_date = result
         vaccinator = MedicalStaff.query.get(vaccinator_id) if vaccinator_id else None
         
         record.vaccine_id = vaccine_id
@@ -572,10 +574,14 @@ def reminder_list():
         query = query.filter_by(status=status)
     if child_name:
         query = query.filter(Child.name.like(f'%{child_name}%'))
-    if start_date:
-        query = query.filter(Reminder.due_date >= datetime.strptime(start_date, '%Y-%m-%d').date())
-    if end_date:
-        query = query.filter(Reminder.due_date <= datetime.strptime(end_date, '%Y-%m-%d').date())
+    
+    start_date_obj = parse_date_safe(start_date)
+    if start_date_obj:
+        query = query.filter(Reminder.due_date >= start_date_obj)
+    
+    end_date_obj = parse_date_safe(end_date)
+    if end_date_obj:
+        query = query.filter(Reminder.due_date <= end_date_obj)
     
     pagination = query.order_by(Reminder.due_date).paginate(
         page=page, per_page=per_page, error_out=False
