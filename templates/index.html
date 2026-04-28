@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 儿童预防保健管理平台{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">工作台</h1>
+    <div>
+        <span class="text-muted">当前时间：{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">儿童总数</div>
+                        <div class="stat-number text-primary">{{ child_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people stat-icon text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">体检次数</div>
+                        <div class="stat-number text-success">{{ exam_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-clipboard2-pulse stat-icon text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">社区数量</div>
+                        <div class="stat-number text-info">{{ community_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-building stat-icon text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">待接种提醒</div>
+                        <div class="stat-number text-warning">{{ pending_count + upcoming_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-bell stat-icon text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if overdue_count > 0 %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i> <strong>注意：</strong>
+    有 <strong>{{ overdue_count }}</strong> 名儿童的疫苗接种已逾期，请及时处理！
+    <a href="{{ url_for('vaccinations.reminder_list', status='overdue') }}" class="alert-link">立即查看</a>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+{% if upcoming_count > 0 %}
+<div class="alert alert-warning alert-dismissible fade show" role="alert">
+    <i class="bi bi-bell"></i> <strong>提醒：</strong>
+    有 <strong>{{ upcoming_count }}</strong> 名儿童的疫苗即将到期接种，请提前安排！
+    <a href="{{ url_for('vaccinations.reminder_list', status='upcoming') }}" class="alert-link">立即查看</a>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-clock-history"></i> 最近体检记录</h6>
+                <a href="{{ url_for('examinations.list') }}" class="btn btn-sm btn-outline-primary">
+                    查看全部 <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_exams %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>儿童姓名</th>
+                                <th>体检日期</th>
+                                <th>身高(cm)</th>
+                                <th>体重(kg)</th>
+                                <th>体重评价</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in recent_exams %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('children.detail', child_id=exam.child_id) }}">
+                                        {{ exam.child.name }}
+                                    </a>
+                                </td>
+                                <td>{{ exam.exam_date }}</td>
+                                <td>{{ exam.height or '-' }}</td>
+                                <td>{{ exam.weight or '-' }}</td>
+                                <td>
+                                    {% if exam.weight_evaluation %}
+                                        {% if exam.weight_evaluation == '中下' or exam.weight_evaluation == '下' %}
+                                            <span class="badge bg-danger">{{ exam.weight_evaluation }}</span>
+                                        {% elif exam.weight_evaluation == '中上' or exam.weight_evaluation == '上' %}
+                                            <span class="badge bg-warning">{{ exam.weight_evaluation }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success">{{ exam.weight_evaluation }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('examinations.detail', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-clipboard2-x" style="font-size: 3rem;"></i>
+                    <p class="mt-3">暂无体检记录</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-lightning-charge"></i> 快捷操作</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('children.add') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-person-plus"></i> 新增儿童档案
+                    </a>
+                    <a href="{{ url_for('children.list') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-people"></i> 儿童档案列表
+                    </a>
+                    <a href="{{ url_for('examinations.list') }}" class="btn btn-outline-success">
+                        <i class="bi bi-clipboard2-pulse"></i> 体检记录
+                    </a>
+                    <a href="{{ url_for('statistics.index') }}" class="btn btn-outline-info">
+                        <i class="bi bi-bar-chart-line"></i> 统计概览
+                    </a>
+                    <a href="{{ url_for('statistics.report') }}" class="btn btn-outline-warning">
+                        <i class="bi bi-file-earmark-text"></i> 工作报表
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-bell"></i> 接种提醒</h6>
+                <a href="{{ url_for('vaccinations.reminder_list') }}" class="btn btn-sm btn-outline-primary">
+                    查看全部 <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_reminders %}
+                <div class="list-group list-group-flush">
+                    {% for reminder in upcoming_reminders %}
+                    {% set days_remaining = (reminder.due_date - today).days %}
+                    <div class="list-group-item px-0 py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-person-circle text-primary me-1"></i>
+                                <strong>{{ reminder.child.name }}</strong>
+                                <small class="text-muted ms-2">{{ reminder.vaccine.name if reminder.vaccine else '疫苗接种' }}</small>
+                            </div>
+                            <div>
+                                {% if days_remaining > 0 %}
+                                    {% if days_remaining <= 7 %}
+                                    <span class="badge bg-warning">{{ days_remaining }}天后</span>
+                                    {% else %}
+                                    <span class="badge bg-info">{{ days_remaining }}天后</span>
+                                    {% endif %}
+                                {% elif days_remaining == 0 %}
+                                <span class="badge bg-danger">今天</span>
+                                {% else %}
+                                <span class="badge bg-danger">逾期{{ -days_remaining }}天</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="small text-muted mt-1">
+                            应接种日期：{{ reminder.due_date }}
+                            {% if reminder.schedule %}
+                            <span class="ms-2">第{{ reminder.schedule.dose_number }}剂</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted">
+                    <i class="bi bi-bell-slash" style="font-size: 2rem;"></i>
+                    <p class="mt-2 mb-0 small">暂无接种提醒</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-info-circle"></i> 系统提示</h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info small">
+                    <i class="bi bi-lightbulb"></i> <strong>提示：</strong>
+                </div>
+                <ul class="small text-muted">
+                    <li>默认管理员账号：admin / admin123</li>
+                    <li>首次使用请先设置社区和医务人员信息</li>
+                    <li>可导入WHO生长标准数据用于评价</li>
+                    <li>支持多条件组合查询儿童档案</li>
+                    <li>生长曲线图可直观展示儿童发育情况</li>
+                    <li>系统自动根据免疫规划生成接种提醒</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

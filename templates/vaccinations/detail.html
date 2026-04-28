@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}接种记录详情 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('vaccinations.list') }}">接种记录</a></li>
+        <li class="breadcrumb-item active" aria-current="page">接种记录详情</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">接种记录详情</h1>
+    <div class="action-btns">
+        <a href="{{ url_for('vaccinations.edit_record', record_id=record.id) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <a href="{{ url_for('vaccinations.child_vaccinations', child_id=record.child_id) }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回儿童疫苗记录
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-clipboard-check"></i> 接种信息
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h5 class="text-primary">{{ record.vaccine.name }}</h5>
+                <p class="text-muted">
+                    {% if record.vaccine.vaccine_type == '一类' %}
+                    <span class="badge bg-primary">{{ record.vaccine.vaccine_type }}疫苗</span>
+                    {% else %}
+                    <span class="badge bg-info">{{ record.vaccine.vaccine_type }}疫苗</span>
+                    {% endif %}
+                    <span class="ms-2">第{{ record.dose_number }}剂</span>
+                </p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small">儿童姓名</label>
+                <p class="mb-0">
+                    <a href="{{ url_for('children.detail', child_id=record.child_id) }}">
+                        {{ record.child.name }}
+                    </a>
+                </p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small">性别</label>
+                <p class="mb-0">{{ record.child.gender }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small">出生日期</label>
+                <p class="mb-0">{{ record.child.birth_date }}</p>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small">接种日期</label>
+                <p class="mb-0">{{ record.vaccination_date }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small">接种人员</label>
+                <p class="mb-0">{{ record.vaccinator_name or '-' }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small">接种部位</label>
+                <p class="mb-0">{{ record.vaccination_site or '-' }}</p>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small">疫苗批号</label>
+                <p class="mb-0">{{ record.batch_number or '-' }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small">生产厂家</label>
+                <p class="mb-0">{{ record.manufacturer or '-' }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="text-muted small">记录状态</label>
+                <p class="mb-0">
+                    {% if record.is_valid %}
+                    <span class="badge bg-success">有效</span>
+                    {% else %}
+                    <span class="badge bg-danger">已作废</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        {% if record.adverse_reaction %}
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="alert alert-danger">
+                    <h6 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> 不良反应</h6>
+                    <p class="mb-0">{{ record.adverse_reaction }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if record.remarks %}
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <label class="text-muted small">备注</label>
+                <p class="mb-0">{{ record.remarks }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if record.vaccine.description or record.vaccine.contraindications or record.vaccine.adverse_reactions %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-info-circle"></i> 疫苗信息
+        </h6>
+    </div>
+    <div class="card-body">
+        {% if record.vaccine.description %}
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <label class="text-muted small">疫苗说明</label>
+                <p class="mb-0">{{ record.vaccine.description }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if record.vaccine.dosage %}
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="text-muted small">剂量</label>
+                <p class="mb-0">{{ record.vaccine.dosage }}</p>
+            </div>
+            <div class="col-md-4">
+                <label class="text-muted small">接种途径</label>
+                <p class="mb-0">{{ record.vaccine.route or '-' }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if record.vaccine.contraindications %}
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <label class="text-muted small">禁忌症</label>
+                <p class="mb-0">{{ record.vaccine.contraindications }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if record.vaccine.adverse_reactions %}
+        <div class="row">
+            <div class="col-md-12">
+                <label class="text-muted small">常见不良反应</label>
+                <p class="mb-0">{{ record.vaccine.adverse_reactions }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

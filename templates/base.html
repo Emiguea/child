@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}儿童预防保健管理平台{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #858796;
+            --success-color: #1cc88a;
+            --info-color: #36b9cc;
+            --warning-color: #f6c23e;
+            --danger-color: #e74a3b;
+            --light-color: #f8f9fc;
+            --dark-color: #5a5c69;
+        }
+        
+        body {
+            background-color: #f8f9fc;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-brand {
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-brand a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+        
+        .sidebar-menu .nav-item {
+            margin: 0.2rem 0;
+        }
+        
+        .sidebar-menu .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-menu .nav-link:hover,
+        .sidebar-menu .nav-link.active {
+            color: #fff;
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-menu .nav-link i {
+            margin-right: 0.8rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-menu .nav-section-title {
+            color: rgba(255,255,255,0.5);
+            padding: 0.5rem 1.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 1rem;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        
+        .topbar {
+            background: #fff;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+            padding: 0.75rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .topbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .content-wrapper {
+            padding: 1.5rem;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+            border-radius: 0.35rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 1rem 1.25rem;
+        }
+        
+        .card-header h6 {
+            margin: 0;
+            font-weight: 700;
+            color: #4e73df;
+        }
+        
+        .stat-card {
+            border-left: 0.25rem solid;
+            transition: transform 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat-card.primary {
+            border-left-color: #4e73df;
+        }
+        
+        .stat-card.success {
+            border-left-color: #1cc88a;
+        }
+        
+        .stat-card.info {
+            border-left-color: #36b9cc;
+        }
+        
+        .stat-card.warning {
+            border-left-color: #f6c23e;
+        }
+        
+        .stat-card.danger {
+            border-left-color: #e74a3b;
+        }
+        
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .stat-card .stat-label {
+            font-size: 0.85rem;
+            color: #858796;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .stat-card .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.3;
+        }
+        
+        .btn {
+            border-radius: 0.35rem;
+            padding: 0.5rem 1rem;
+        }
+        
+        .btn-primary {
+            background-color: #4e73df;
+            border-color: #4e73df;
+        }
+        
+        .btn-primary:hover {
+            background-color: #224abe;
+            border-color: #224abe;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background-color: #f8f9fc;
+            border-bottom: 2px solid #e3e6f0;
+            font-weight: 600;
+            color: #5a5c69;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        
+        .table tbody td {
+            vertical-align: middle;
+        }
+        
+        .badge {
+            padding: 0.4em 0.6em;
+            font-weight: 500;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #5a5c69;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 0.35rem;
+            border: 1px solid #d1d3e2;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.2rem rgba(78,115,223,0.25);
+        }
+        
+        .pagination {
+            margin-bottom: 0;
+        }
+        
+        .pagination .page-link {
+            color: #4e73df;
+        }
+        
+        .pagination .page-item.active .page-link {
+            background-color: #4e73df;
+            border-color: #4e73df;
+        }
+        
+        .alert {
+            border: none;
+            border-radius: 0.35rem;
+        }
+        
+        .alert-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+        
+        .alert-info {
+            background-color: #cff4fc;
+            color: #055160;
+        }
+        
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+        
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            background: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .login-card h3 {
+            color: #4e73df;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .search-form {
+            background: #fff;
+            padding: 1rem;
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.08);
+            margin-bottom: 1rem;
+        }
+        
+        .child-photo {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #e3e6f0;
+        }
+        
+        .child-photo-sm {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #e3e6f0;
+        }
+        
+        .chart-container {
+            background: #fff;
+            padding: 1rem;
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+            margin-bottom: 1.5rem;
+        }
+        
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin-bottom: 1rem;
+        }
+        
+        .breadcrumb-item a {
+            color: #4e73df;
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item.active {
+            color: #858796;
+        }
+        
+        .action-btns .btn {
+            margin-right: 0.25rem;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <a href="{{ url_for('index') }}">
+                <i class="bi bi-heart-pulse"></i> 儿童保健管理
+            </a>
+        </div>
+        <div class="sidebar-menu">
+            <div class="nav-item">
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    <i class="bi bi-house-door"></i> 首页
+                </a>
+            </div>
+            
+            <div class="nav-section-title">档案管理</div>
+            <div class="nav-item">
+                <a href="{{ url_for('children.list') }}" class="nav-link {% if 'children' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-people"></i> 儿童档案
+                </a>
+            </div>
+            
+            <div class="nav-section-title">体格检查</div>
+            <div class="nav-item">
+                <a href="{{ url_for('examinations.list') }}" class="nav-link {% if 'examinations' in request.endpoint and 'growth-chart' not in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-clipboard2-pulse"></i> 体检记录
+                </a>
+            </div>
+            
+            <div class="nav-section-title">疫苗接种</div>
+            <div class="nav-item">
+                <a href="{{ url_for('vaccinations.list') }}" class="nav-link {% if 'vaccinations' in request.endpoint and not ('vaccine_list' in request.endpoint or 'schedule_list' in request.endpoint or 'reminder_list' in request.endpoint) %}active{% endif %}">
+                    <i class="bi bi-clipboard-check"></i> 接种记录
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('vaccinations.reminder_list') }}" class="nav-link {% if 'reminder_list' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-bell"></i> 接种提醒
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('vaccinations.vaccine_list') }}" class="nav-link {% if 'vaccine_list' in request.endpoint or 'vaccine_form' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-archive"></i> 疫苗管理
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('vaccinations.schedule_list') }}" class="nav-link {% if 'schedule_list' in request.endpoint or 'schedule_form' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-calendar3"></i> 免疫规划
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('clinics.list') }}" class="nav-link {% if 'clinics' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-hospital"></i> 接种门诊
+                </a>
+            </div>
+            
+            <div class="nav-section-title">查询统计</div>
+            <div class="nav-item">
+                <a href="{{ url_for('statistics.index') }}" class="nav-link {% if request.endpoint == 'statistics.index' %}active{% endif %}">
+                    <i class="bi bi-bar-chart-line"></i> 统计概览
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('statistics.report') }}" class="nav-link {% if request.endpoint == 'statistics.report' %}active{% endif %}">
+                    <i class="bi bi-file-earmark-text"></i> 工作报表
+                </a>
+            </div>
+            
+            <div class="nav-section-title">系统设置</div>
+            <div class="nav-item">
+                <a href="{{ url_for('settings.index') }}" class="nav-link {% if request.endpoint == 'settings.index' %}active{% endif %}">
+                    <i class="bi bi-gear"></i> 系统设置
+                </a>
+            </div>
+            {% if current_user.role == 'admin' %}
+            <div class="nav-item">
+                <a href="{{ url_for('settings.users') }}" class="nav-link {% if 'users' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-person-gear"></i> 用户管理
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="topbar">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    {% block breadcrumb %}{% endblock %}
+                </div>
+                <div class="user-info">
+                    <span class="text-muted small">欢迎，</span>
+                    <strong>{{ current_user.real_name or current_user.username }}</strong>
+                    <span class="badge bg-secondary">{{ '管理员' if current_user.role == 'admin' else '工作人员' }}</span>
+                    <a href="{{ url_for('settings.edit_user', user_id=current_user.id) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-person"></i> 个人信息
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-box-arrow-right"></i> 退出
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-wrapper">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    {% else %}
+    <div class="login-wrapper">
+        {% block login_content %}{% endblock %}
+    </div>
+    {% endif %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

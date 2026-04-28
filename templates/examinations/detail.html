@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}体检详情 - {{ exam.child.name }}{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('children.list') }}">儿童档案</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('children.detail', child_id=exam.child_id) }}">{{ exam.child.name }}</a></li>
+        <li class="breadcrumb-item active">体检详情</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">体检记录详情</h1>
+    <div class="action-btns">
+        <a href="{{ url_for('examinations.edit', exam_id=exam.id) }}" class="btn btn-primary me-2">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <a href="{{ url_for('children.detail', child_id=exam.child_id) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-clipboard2-pulse"></i> 体格检查记录
+            <span class="text-muted small">{{ exam.exam_date }}</span>
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <strong>儿童姓名：</strong>
+                <a href="{{ url_for('children.detail', child_id=exam.child_id) }}">{{ exam.child.name }}</a>
+            </div>
+            <div class="col-md-3">
+                <strong>体检日期：</strong>{{ exam.exam_date }}
+            </div>
+            <div class="col-md-3">
+                <strong>体检医生：</strong>{{ exam.examiner_name or '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>记录时间：</strong>{{ exam.created_at.strftime('%Y-%m-%d %H:%M') if exam.created_at else '-' }}
+            </div>
+        </div>
+        
+        <h5 class="text-primary mb-3"><i class="bi bi-rulers"></i> 生长发育指标</h5>
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">身高 (cm)</div>
+                        <div class="h2 mb-0">{{ exam.height or '-' }}</div>
+                        {% if exam.height_evaluation %}
+                        <span class="badge {% if exam.height_evaluation in ['中'] %}bg-success{% elif exam.height_evaluation in ['中下','下'] %}bg-danger{% else %}bg-warning{% endif %}">
+                            {{ exam.height_evaluation }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">体重 (kg)</div>
+                        <div class="h2 mb-0">{{ exam.weight or '-' }}</div>
+                        {% if exam.weight_evaluation %}
+                        <span class="badge {% if exam.weight_evaluation in ['中'] %}bg-success{% elif exam.weight_evaluation in ['中下','下'] %}bg-danger{% else %}bg-warning{% endif %}">
+                            {{ exam.weight_evaluation }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">头围 (cm)</div>
+                        <div class="h2 mb-0">{{ exam.head_circumference or '-' }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">BMI</div>
+                        <div class="h2 mb-0">{{ exam.bmi or '-' }}</div>
+                        {% if exam.bmi_evaluation %}
+                        <span class="badge bg-info">{{ exam.bmi_evaluation }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <strong>胸围 (cm)：</strong>{{ exam.chest_circumference or '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>上臂围 (cm)：</strong>{{ exam.arm_circumference or '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>血红蛋白 (g/L)：</strong>
+                {{ exam.hemoglobin or '-' }}
+                {% if exam.hemoglobin_evaluation %}
+                <span class="badge {% if exam.hemoglobin_evaluation == '正常' %}bg-success{% else %}bg-danger{% endif %}">
+                    {{ exam.hemoglobin_evaluation }}
+                </span>
+                {% endif %}
+            </div>
+            <div class="col-md-3">
+                <strong>营养状况：</strong>{{ exam.nutritional_status or '-' }}
+            </div>
+        </div>
+        
+        <h5 class="text-primary mb-3"><i class="bi bi-heart-pulse"></i> 体格检查</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered">
+                <tr>
+                    <td class="text-muted bg-light" style="width: 150px;">皮肤颜色</td>
+                    <td>{{ exam.skin_color or '正常' }}</td>
+                    <td class="text-muted bg-light" style="width: 150px;">淋巴结</td>
+                    <td>{{ exam.lymph_nodes or '正常' }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted bg-light">头面部</td>
+                    <td>{{ exam.head_face or '正常' }}</td>
+                    <td class="text-muted bg-light">眼</td>
+                    <td>{{ exam.eyes or '正常' }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted bg-light">耳</td>
+                    <td>{{ exam.ears or '正常' }}</td>
+                    <td class="text-muted bg-light">鼻</td>
+                    <td>{{ exam.nose or '正常' }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted bg-light">口腔</td>
+                    <td>{{ exam.oral_cavity or '正常' }}</td>
+                    <td class="text-muted bg-light">颈部</td>
+                    <td>{{ exam.neck or '正常' }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted bg-light">胸部</td>
+                    <td>{{ exam.chest or '正常' }}</td>
+                    <td class="text-muted bg-light">肺</td>
+                    <td>{{ exam.lungs or '正常' }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted bg-light">心脏</td>
+                    <td>{{ exam.heart or '正常' }}</td>
+                    <td class="text-muted bg-light">腹部</td>
+                    <td>{{ exam.abdomen or '正常' }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted bg-light">脊柱</td>
+                    <td>{{ exam.spine or '正常' }}</td>
+                    <td class="text-muted bg-light">四肢</td>
+                    <td>{{ exam.limbs or '正常' }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted bg-light">外生殖器</td>
+                    <td>{{ exam.external_genitalia or '正常' }}</td>
+                    <td class="text-muted bg-light">神经系统</td>
+                    <td>{{ exam.neurological or '正常' }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        {% if exam.other_lab_tests %}
+        <h5 class="text-primary mb-3"><i class="bi bi-vial"></i> 其他实验室检查</h5>
+        <div class="card bg-light mb-4">
+            <div class="card-body">
+                {{ exam.other_lab_tests }}
+            </div>
+        </div>
+        {% endif %}
+        
+        <h5 class="text-primary mb-3"><i class="bi bi-journal-text"></i> 指导建议</h5>
+        <div class="row mb-4">
+            {% if exam.feeding_guidance %}
+            <div class="col-md-6 mb-3">
+                <strong>喂养指导：</strong>
+                <p class="text-muted">{{ exam.feeding_guidance }}</p>
+            </div>
+            {% endif %}
+            {% if exam.disease_prevention %}
+            <div class="col-md-6 mb-3">
+                <strong>疾病预防：</strong>
+                <p class="text-muted">{{ exam.disease_prevention }}</p>
+            </div>
+            {% endif %}
+            {% if exam.development_guidance %}
+            <div class="col-md-6 mb-3">
+                <strong>发育指导：</strong>
+                <p class="text-muted">{{ exam.development_guidance }}</p>
+            </div>
+            {% endif %}
+            {% if exam.referral_suggestion %}
+            <div class="col-md-6 mb-3">
+                <strong>转诊建议：</strong>
+                <p class="text-muted">{{ exam.referral_suggestion }}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        {% if exam.remarks %}
+        <h5 class="text-primary mb-3"><i class="bi bi-sticky"></i> 备注</h5>
+        <div class="card bg-light">
+            <div class="card-body">
+                {{ exam.remarks }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

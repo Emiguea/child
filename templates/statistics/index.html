@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}统计概览 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item active">统计概览</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="bi bi-bar-chart-line"></i> 统计概览
+    </h1>
+</div>
+
+<div class="card search-form">
+    <form method="GET" action="{{ url_for('statistics.index') }}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">统计起始日期</label>
+                <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">统计截止日期</label>
+                <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{{ url_for('statistics.index') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重置
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">儿童总数</div>
+                        <div class="stat-number text-primary">{{ total_children }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people stat-icon text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">体检次数</div>
+                        <div class="stat-number text-success">{{ exam_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-clipboard2-pulse stat-icon text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">平均身高</div>
+                        <div class="stat-number text-info">{{ avg_height or '-' }}</div>
+                        <small class="text-muted">cm</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-rulers stat-icon text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">平均体重</div>
+                        <div class="stat-number text-warning">{{ avg_weight or '-' }}</div>
+                        <small class="text-muted">kg</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-balance stat-icon text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">体重偏低</div>
+                        <div class="stat-number text-danger">{{ underweight_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-exclamation-triangle stat-icon text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">体重偏高</div>
+                        <div class="stat-number text-info">{{ overweight_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-plus-square stat-icon text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="stat-label">贫血/轻度贫血</div>
+                        <div class="stat-number text-warning">{{ anemia_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-heart stat-icon text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-pie-chart"></i> 性别分布
+                </h6>
+            </div>
+            <div class="card-body text-center">
+                <img id="genderChart" src="" alt="性别分布" class="img-fluid">
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-bar-chart"></i> 年龄分布
+                </h6>
+            </div>
+            <div class="card-body text-center">
+                <img id="ageChart" src="" alt="年龄分布" class="img-fluid">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-graph-up"></i> 月度体检趋势
+                </h6>
+            </div>
+            <div class="card-body text-center">
+                <img id="monthlyChart" src="" alt="月度体检趋势" class="img-fluid">
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="bi bi-clipboard2-check"></i> 体重评价分布
+                </h6>
+            </div>
+            <div class="card-body text-center">
+                <img id="nutritionChart" src="" alt="体重评价分布" class="img-fluid">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-building"></i> 各社区统计
+        </h6>
+    </div>
+    <div class="card-body">
+        {% if community_stats %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>社区名称</th>
+                        <th>儿童数量</th>
+                        <th>本周期体检次数</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in community_stats %}
+                    <tr>
+                        <td>{{ stat.name }}</td>
+                        <td>{{ stat.children_count }}</td>
+                        <td>{{ stat.exams_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted">
+            暂无社区统计数据
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('{{ url_for("statistics.gender_chart") }}')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('genderChart').src = 'data:image/png;base64,' + data;
+        });
+    
+    fetch('{{ url_for("statistics.age_chart") }}')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('ageChart').src = 'data:image/png;base64,' + data;
+        });
+    
+    fetch('{{ url_for("statistics.monthly_exams_chart") }}')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('monthlyChart').src = 'data:image/png;base64,' + data;
+        });
+    
+    fetch('{{ url_for("statistics.nutrition_chart") }}')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('nutritionChart').src = 'data:image/png;base64,' + data;
+        });
+});
+</script>
+{% endblock %}
