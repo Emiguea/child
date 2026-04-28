@@ -174,7 +174,9 @@
                 <tbody>
                     {% for reminder in reminders %}
                     {% set days_remaining = (reminder.due_date - today).days %}
-                    <tr>
+                    {% set is_overdue = reminder.status == 'overdue' %}
+                    {% set is_upcoming = reminder.status == 'upcoming' %}
+                    <tr class="{% if is_overdue %}table-danger{% elif is_upcoming %}table-warning{% endif %}">
                         <td>
                             <a href="{{ url_for('children.detail', child_id=reminder.child_id) }}">
                                 {{ reminder.child.name }}
@@ -185,21 +187,23 @@
                         <td>{{ reminder.due_date }}</td>
                         <td>{{ reminder.reminder_date or '-' }}</td>
                         <td>
-                            {% if days_remaining > 0 %}
+                            {% if is_overdue %}
+                            <span class="text-danger fw-bold"><i class="bi bi-exclamation-circle"></i> 已逾期{{ -days_remaining }}天</span>
+                            {% elif days_remaining > 0 %}
                             <span class="text-info">{{ days_remaining }}天后</span>
                             {% elif days_remaining == 0 %}
-                            <span class="text-warning">今天</span>
+                            <span class="text-warning fw-bold"><i class="bi bi-exclamation-triangle"></i> 今天</span>
                             {% else %}
                             <span class="text-danger">已逾期{{ -days_remaining }}天</span>
                             {% endif %}
                         </td>
                         <td>
-                            {% if reminder.status == 'pending' %}
+                            {% if is_overdue %}
+                            <span class="badge bg-danger"><i class="bi bi-x-circle"></i> 已逾期</span>
+                            {% elif reminder.status == 'pending' %}
                             <span class="badge bg-info">待接种</span>
                             {% elif reminder.status == 'upcoming' %}
-                            <span class="badge bg-warning">即将到期</span>
-                            {% elif reminder.status == 'overdue' %}
-                            <span class="badge bg-danger">已逾期</span>
+                            <span class="badge bg-warning"><i class="bi bi-bell"></i> 即将到期</span>
                             {% elif reminder.status == 'completed' %}
                             <span class="badge bg-success">已完成</span>
                             {% elif reminder.status == 'cancelled' %}

@@ -241,6 +241,69 @@ class Reminder(db.Model):
     schedule = db.relationship('VaccinationSchedule', backref='reminders')
     vaccine = db.relationship('Vaccine', backref='reminders')
 
+class VaccinationClinic(db.Model):
+    __tablename__ = 'vaccination_clinics'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    code = db.Column(db.String(20), unique=True)
+    address = db.Column(db.String(200))
+    contact_person = db.Column(db.String(80))
+    contact_phone = db.Column(db.String(20))
+    latitude = db.Column(db.Float)
+    longitude = db.Column(db.Float)
+    working_hours = db.Column(db.String(200))
+    description = db.Column(db.Text)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    inventories = db.relationship('VaccineInventory', backref='clinic', lazy='dynamic')
+
+class VaccineInventory(db.Model):
+    __tablename__ = 'vaccine_inventories'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    clinic_id = db.Column(db.Integer, db.ForeignKey('vaccination_clinics.id'), nullable=False)
+    vaccine_id = db.Column(db.Integer, db.ForeignKey('vaccines.id'), nullable=False)
+    batch_number = db.Column(db.String(50))
+    quantity = db.Column(db.Integer, default=0)
+    min_stock = db.Column(db.Integer, default=10)
+    expiration_date = db.Column(db.Date)
+    status = db.Column(db.String(20), default='available')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    vaccine = db.relationship('Vaccine', backref='inventories')
+
+class VaccineAlternative(db.Model):
+    __tablename__ = 'vaccine_alternatives'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    original_vaccine_id = db.Column(db.Integer, db.ForeignKey('vaccines.id'), nullable=False)
+    alternative_vaccine_id = db.Column(db.Integer, db.ForeignKey('vaccines.id'), nullable=False)
+    priority = db.Column(db.Integer, default=1)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    original_vaccine = db.relationship('Vaccine', foreign_keys=[original_vaccine_id], backref='original_alternatives')
+    alternative_vaccine = db.relationship('Vaccine', foreign_keys=[alternative_vaccine_id], backref='alternative_for')
+
+class VaccinationCertificate(db.Model):
+    __tablename__ = 'vaccination_certificates'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    child_id = db.Column(db.Integer, db.ForeignKey('children.id'), nullable=False)
+    certificate_no = db.Column(db.String(50), unique=True)
+    issue_date = db.Column(db.Date)
+    valid_until = db.Column(db.Date)
+    status = db.Column(db.String(20), default='active')
+    remarks = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    child = db.relationship('Child', backref='vaccination_certificates')
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))

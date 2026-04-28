@@ -89,13 +89,14 @@ def logout():
     flash('您已成功退出登录', 'info')
     return redirect(url_for('login'))
 
-from routes import children, examinations, statistics, settings, vaccinations
+from routes import children, examinations, statistics, settings, vaccinations, clinics
 
 app.register_blueprint(children.bp)
 app.register_blueprint(examinations.bp)
 app.register_blueprint(statistics.bp)
 app.register_blueprint(settings.bp)
 app.register_blueprint(vaccinations.bp)
+app.register_blueprint(clinics.bp)
 
 def create_admin():
     admin = User.query.filter_by(username='admin').first()

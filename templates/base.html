@@ -415,6 +415,11 @@
                     <i class="bi bi-calendar3"></i> 免疫规划
                 </a>
             </div>
+            <div class="nav-item">
+                <a href="{{ url_for('clinics.list') }}" class="nav-link {% if 'clinics' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-hospital"></i> 接种门诊
+                </a>
+            </div>
             
             <div class="nav-section-title">查询统计</div>
             <div class="nav-item">

@@ -1,9 +1,10 @@
 from datetime import datetime, date, timedelta
-from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, make_response
 from flask_login import login_required
 from extensions import db
-from models import Child, Vaccine, VaccinationSchedule, VaccinationRecord, Reminder, MedicalStaff
+from models import Child, Vaccine, VaccinationSchedule, VaccinationRecord, Reminder, MedicalStaff, VaccineAlternative, VaccineInventory, Community
 from utils.security import sanitize_search_query, sanitize_input, validate_text
+from utils.pdf_generator import generate_vaccination_certificate_pdf
 
 bp = Blueprint('vaccinations', __name__, url_prefix='/vaccinations')
 
@@ -45,7 +46,7 @@ def generate_reminders_for_child(child):
         if existing_record:
             continue
         
-        advance_days = 7
+        advance_days = 3
         reminder_date = due_date - timedelta(days=advance_days)
         
         if due_date >= today:
@@ -619,3 +620,136 @@ def refresh_reminders():
     update_reminder_status()
     flash('提醒已刷新', 'success')
     return redirect(url_for('vaccinations.reminder_list'))
+
+@bp.route('/child/<int:child_id>/certificate')
+@login_required
+def view_certificate(child_id):
+    child = Child.query.get_or_404(child_id)
+    
+    records = VaccinationRecord.query.filter_by(
+        child_id=child_id,
+        is_valid=True
+    ).order_by(VaccinationRecord.vaccination_date).all()
+    
+    pending_reminders = Reminder.query.filter_by(
+        child_id=child_id
+    ).filter(Reminder.status.in_(['pending', 'upcoming', 'overdue'])).order_by(
+        Reminder.due_date
+    ).all()
+    
+    community = Community.query.get(child.community_id) if child.community_id else None
+    
+    return render_template('vaccinations/certificate.html',
+                          child=child,
+                          records=records,
+                          pending_reminders=pending_reminders,
+                          community=community)
+
+@bp.route('/child/<int:child_id>/certificate/pdf')
+@login_required
+def download_certificate(child_id):
+    child = Child.query.get_or_404(child_id)
+    
+    records = VaccinationRecord.query.filter_by(
+        child_id=child_id,
+        is_valid=True
+    ).order_by(VaccinationRecord.vaccination_date).all()
+    
+    pending_reminders = Reminder.query.filter_by(
+        child_id=child_id
+    ).filter(Reminder.status.in_(['pending', 'upcoming'])).order_by(
+        Reminder.due_date
+    ).all()
+    
+    community = Community.query.get(child.community_id) if child.community_id else None
+    
+    pdf_buffer = generate_vaccination_certificate_pdf(child, records, pending_reminders, community)
+    
+    response = make_response(pdf_buffer.getvalue())
+    response.headers['Content-Type'] = 'application/pdf'
+    response.headers['Content-Disposition'] = f'attachment; filename={child.name}_接种证_{datetime.now().strftime("%Y%m%d")}.pdf'
+    
+    return response
+
+def get_vaccine_alternatives(vaccine_id):
+    alternatives = VaccineAlternative.query.filter_by(
+        original_vaccine_id=vaccine_id,
+        is_active=True
+    ).order_by(VaccineAlternative.priority).all()
+    
+    result = []
+    for alt in alternatives:
+        inventories = VaccineInventory.query.filter_by(
+            vaccine_id=alt.alternative_vaccine_id
+        ).all()
+        
+        available_clinics = []
+        for inv in inventories:
+            if inv.quantity > 0:
+                available_clinics.append({
+                    'clinic': inv.clinic,
+                    'quantity': inv.quantity,
+                    'batch_number': inv.batch_number,
+                    'expiration_date': inv.expiration_date
+                })
+        
+        result.append({
+            'alternative': alt.alternative_vaccine,
+            'priority': alt.priority,
+            'available_clinics': available_clinics
+        })
+    
+    return result
+
+@bp.route('/vaccines/<int:vaccine_id>/alternatives')
+@login_required
+def vaccine_alternatives(vaccine_id):
+    vaccine = Vaccine.query.get_or_404(vaccine_id)
+    
+    alternatives = get_vaccine_alternatives(vaccine_id)
+    
+    return render_template('vaccinations/alternatives.html',
+                          vaccine=vaccine,
+                          alternatives=alternatives)
+
+def get_nearby_clinics_with_inventory(vaccine_id, latitude=None, longitude=None):
+    inventories = VaccineInventory.query.filter_by(
+        vaccine_id=vaccine_id
+    ).filter(VaccineInventory.quantity > 0).all()
+    
+    result = []
+    for inv in inventories:
+        distance = None
+        if latitude and longitude and inv.clinic.latitude and inv.clinic.longitude:
+            distance = ((inv.clinic.latitude - latitude) ** 2 + 
+                       (inv.clinic.longitude - longitude) ** 2) ** 0.5
+        
+        result.append({
+            'clinic': inv.clinic,
+            'inventory': inv,
+            'distance': distance
+        })
+    
+    if latitude and longitude:
+        result.sort(key=lambda x: x['distance'] if x['distance'] else float('inf'))
+    else:
+        result.sort(key=lambda x: x['clinic'].name)
+    
+    return result
+
+@bp.route('/vaccines/<int:vaccine_id>/nearby-clinics')
+@login_required
+def nearby_clinics(vaccine_id):
+    vaccine = Vaccine.query.get_or_404(vaccine_id)
+    
+    clinics = get_nearby_clinics_with_inventory(vaccine_id)
+    
+    has_alternatives = VaccineAlternative.query.filter_by(
+        original_vaccine_id=vaccine_id,
+        is_active=True
+    ).first() is not None
+    
+    return render_template('vaccinations/nearby_clinics.html',
+                          vaccine=vaccine,
+                          clinics=clinics,
+                          has_alternatives=has_alternatives)

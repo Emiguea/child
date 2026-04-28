@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if clinic else '添加' }}接种门诊 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('clinics.list') }}">接种门诊管理</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ '编辑' if clinic else '添加' }}门诊</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">{{ '编辑' if clinic else '添加' }}接种门诊</h1>
+    <div class="action-btns">
+        <a href="{{ url_for('clinics.list') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-hospital"></i> 门诊信息
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label required">门诊名称 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="name" value="{{ clinic.name if clinic else '' }}" required placeholder="请输入门诊名称">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">门诊编码</label>
+                    <input type="text" class="form-control" name="code" value="{{ clinic.code if clinic else '' }}" placeholder="请输入门诊编码">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">地址</label>
+                    <input type="text" class="form-control" name="address" value="{{ clinic.address if clinic else '' }}" placeholder="请输入详细地址">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">联系人</label>
+                    <input type="text" class="form-control" name="contact_person" value="{{ clinic.contact_person if clinic else '' }}" placeholder="请输入联系人姓名">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">联系电话</label>
+                    <input type="text" class="form-control" name="contact_phone" value="{{ clinic.contact_phone if clinic else '' }}" placeholder="请输入联系电话">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">工作时间</label>
+                    <input type="text" class="form-control" name="working_hours" value="{{ clinic.working_hours if clinic else '' }}" placeholder="如：周一至周五 8:00-17:00">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">纬度</label>
+                    <input type="number" class="form-control" name="latitude" value="{{ clinic.latitude if clinic and clinic.latitude else '' }}" step="0.0001" placeholder="请输入纬度">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">经度</label>
+                    <input type="number" class="form-control" name="longitude" value="{{ clinic.longitude if clinic and clinic.longitude else '' }}" step="0.0001" placeholder="请输入经度">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">备注说明</label>
+                <textarea class="form-control" name="description" rows="3" placeholder="请输入门诊描述或备注">{{ clinic.description if clinic else '' }}</textarea>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+                <a href="{{ url_for('clinics.list') }}" class="btn btn-outline-secondary me-2">
+                    <i class="bi bi-x"></i> 取消
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> {{ '更新' if clinic else '保存' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

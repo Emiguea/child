@@ -5,7 +5,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from app import app
 from extensions import db
-from models import GrowthStandard, Community, MedicalStaff, Vaccine, VaccinationSchedule
+from models import (GrowthStandard, Community, MedicalStaff, Vaccine, VaccinationSchedule,
+                    VaccinationClinic, VaccineInventory, VaccineAlternative)
 
 def init_growth_standards():
     existing = GrowthStandard.query.first()
@@ -194,6 +195,9 @@ def init_vaccines_and_schedules():
         ('肺炎球菌疫苗', 'PCV', '二类', '预防肺炎球菌感染', '0.5ml', '肌内注射'),
         ('手足口病疫苗', 'EV71', '二类', '预防肠道病毒71型引起的手足口病', '0.5ml', '肌内注射'),
         ('轮状病毒疫苗', 'RV', '二类', '预防轮状病毒引起的婴幼儿腹泻', '2ml/3ml', '口服'),
+        ('九价HPV疫苗', 'HPV9', '二类', '预防人乳头瘤病毒9型感染引起的宫颈癌、尖锐湿疣等', '0.5ml', '肌内注射'),
+        ('四价HPV疫苗', 'HPV4', '二类', '预防人乳头瘤病毒4型感染引起的宫颈癌、尖锐湿疣等', '0.5ml', '肌内注射'),
+        ('二价HPV疫苗', 'HPV2', '二类', '预防人乳头瘤病毒2型感染引起的宫颈癌', '0.5ml', '肌内注射'),
     ]
     
     vaccine_map = {}
@@ -244,6 +248,17 @@ def init_vaccines_and_schedules():
         ('MPSV-AC', 2, 72, '6周岁', 1080, 2),
         
         ('HepA-L', 1, 18, '18月龄', 540, 1),
+        
+        ('HPV9', 1, 144, '12周岁', 4320, 1),
+        ('HPV9', 2, 146, '12-13周岁', 60, 2),
+        ('HPV9', 3, 150, '13-14周岁', 120, 3),
+        
+        ('HPV4', 1, 144, '12周岁', 4320, 1),
+        ('HPV4', 2, 146, '12-13周岁', 60, 2),
+        ('HPV4', 3, 150, '13-14周岁', 120, 3),
+        
+        ('HPV2', 1, 144, '12周岁', 4320, 1),
+        ('HPV2', 2, 150, '13-14周岁', 180, 2),
     ]
     
     for vaccine_code, dose_number, age_months, age_desc, interval_days, priority in schedules_data:
@@ -262,10 +277,143 @@ def init_vaccines_and_schedules():
     db.session.commit()
     print(f'已初始化 {len(vaccines_data)} 种疫苗和 {len(schedules_data)} 条免疫规划数据')
 
+def init_vaccination_clinics():
+    from models import VaccinationClinic, VaccineInventory, VaccineAlternative, Vaccine
+    
+    existing_clinic = VaccinationClinic.query.first()
+    if existing_clinic:
+        print('接种门诊数据已存在，跳过初始化')
+        return
+    
+    print('正在初始化接种门诊数据...')
+    
+    clinics_data = [
+        ('示范社区卫生服务中心', 'CL001', '示范街道健康路100号', '王医生', '13800138001', 39.9042, 116.4074, '周一至周五 8:00-17:00, 周六 8:00-12:00', '社区预防接种示范门诊'),
+        ('东城区预防接种门诊', 'CL002', '东城区幸福街50号', '李医生', '13800138002', 39.9142, 116.4174, '周一至周日 8:00-18:00', '东城区重点接种中心'),
+        ('西城区妇幼保健院', 'CL003', '西城区平安路88号', '张医生', '13800138003', 39.9242, 116.3974, '周一至周五 8:00-17:00', '妇幼保健专业机构'),
+    ]
+    
+    clinic_map = {}
+    for name, code, address, contact, phone, lat, lng, hours, desc in clinics_data:
+        clinic = VaccinationClinic(
+            name=name,
+            code=code,
+            address=address,
+            contact_person=contact,
+            contact_phone=phone,
+            latitude=lat,
+            longitude=lng,
+            working_hours=hours,
+            description=desc
+        )
+        db.session.add(clinic)
+        clinic_map[code] = clinic
+    
+    db.session.commit()
+    print(f'已初始化 {len(clinics_data)} 个接种门诊')
+
+def init_vaccine_inventory():
+    from models import VaccineInventory, VaccinationClinic, Vaccine
+    
+    existing_inventory = VaccineInventory.query.first()
+    if existing_inventory:
+        print('疫苗库存数据已存在，跳过初始化')
+        return
+    
+    print('正在初始化疫苗库存数据...')
+    
+    clinics = VaccinationClinic.query.all()
+    vaccines = Vaccine.query.all()
+    
+    vaccine_code_map = {v.code: v for v in vaccines}
+    clinic_code_map = {c.code: c for c in clinics}
+    
+    inventory_data = [
+        ('CL001', 'HepB', 100, 10, '2026-12-31'),
+        ('CL001', 'BCG', 50, 10, '2026-12-31'),
+        ('CL001', 'DTaP', 80, 10, '2026-12-31'),
+        ('CL001', 'MMR', 60, 10, '2026-12-31'),
+        ('CL001', 'HPV9', 0, 5, '2026-06-30'),
+        ('CL001', 'HPV4', 30, 5, '2026-12-31'),
+        ('CL001', 'HPV2', 50, 5, '2026-12-31'),
+        ('CL002', 'HPV9', 5, 5, '2026-09-30'),
+        ('CL002', 'HPV4', 20, 5, '2026-12-31'),
+        ('CL002', 'HPV2', 40, 5, '2026-12-31'),
+        ('CL003', 'HPV9', 0, 5, '2026-03-31'),
+        ('CL003', 'HPV4', 15, 5, '2026-12-31'),
+        ('CL003', 'HPV2', 35, 5, '2026-12-31'),
+    ]
+    
+    from datetime import datetime
+    
+    for clinic_code, vaccine_code, quantity, min_stock, exp_date in inventory_data:
+        clinic = clinic_code_map.get(clinic_code)
+        vaccine = vaccine_code_map.get(vaccine_code)
+        if clinic and vaccine:
+            inventory = VaccineInventory(
+                clinic_id=clinic.id,
+                vaccine_id=vaccine.id,
+                quantity=quantity,
+                min_stock=min_stock,
+                expiration_date=datetime.strptime(exp_date, '%Y-%m-%d').date(),
+                status='available' if quantity > 0 else 'out_of_stock'
+            )
+            db.session.add(inventory)
+    
+    db.session.commit()
+    print(f'已初始化 {len(inventory_data)} 条库存记录')
+
+def init_vaccine_alternatives():
+    from models import VaccineAlternative, Vaccine
+    
+    existing_alt = VaccineAlternative.query.first()
+    if existing_alt:
+        print('疫苗替代方案数据已存在，跳过初始化')
+        return
+    
+    print('正在初始化疫苗替代方案数据...')
+    
+    vaccines = Vaccine.query.all()
+    vaccine_code_map = {v.code: v for v in vaccines}
+    
+    hpv9 = vaccine_code_map.get('HPV9')
+    hpv4 = vaccine_code_map.get('HPV4')
+    hpv2 = vaccine_code_map.get('HPV2')
+    
+    if hpv9 and hpv4:
+        alt1 = VaccineAlternative(
+            original_vaccine_id=hpv9.id,
+            alternative_vaccine_id=hpv4.id,
+            priority=1
+        )
+        db.session.add(alt1)
+    
+    if hpv9 and hpv2:
+        alt2 = VaccineAlternative(
+            original_vaccine_id=hpv9.id,
+            alternative_vaccine_id=hpv2.id,
+            priority=2
+        )
+        db.session.add(alt2)
+    
+    if hpv4 and hpv2:
+        alt3 = VaccineAlternative(
+            original_vaccine_id=hpv4.id,
+            alternative_vaccine_id=hpv2.id,
+            priority=1
+        )
+        db.session.add(alt3)
+    
+    db.session.commit()
+    print('已初始化HPV疫苗替代方案')
+
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         init_growth_standards()
         init_default_community()
         init_vaccines_and_schedules()
+        init_vaccination_clinics()
+        init_vaccine_inventory()
+        init_vaccine_alternatives()
         print('数据初始化完成！')
