@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}儿童档案 - 儿童预防保健管理平台{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item active">儿童档案</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">儿童档案管理</h1>
+    <a href="{{ url_for('children.add') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> 新增儿童档案
+    </a>
+</div>
+
+<div class="card search-form">
+    <form method="GET" action="{{ url_for('children.list') }}">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">儿童姓名</label>
+                <input type="text" class="form-control" name="name" value="{{ name }}" placeholder="请输入姓名">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">性别</label>
+                <select class="form-select" name="gender">
+                    <option value="">全部</option>
+                    <option value="男" {% if gender == '男' %}selected{% endif %}>男</option>
+                    <option value="女" {% if gender == '女' %}selected{% endif %}>女</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">出生日期起始</label>
+                <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">出生日期截止</label>
+                <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{{ url_for('children.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重置
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="bi bi-people"></i> 儿童列表
+            <span class="text-muted small">(共 {{ pagination.total }} 条记录)</span>
+        </h6>
+    </div>
+    <div class="card-body">
+        {% if children %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>照片</th>
+                        <th>档案编号</th>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>出生日期</th>
+                        <th>出生体重</th>
+                        <th>联系电话</th>
+                        <th>所属社区</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for child in children %}
+                    <tr>
+                        <td>
+                            {% if child.photo %}
+                            <img src="{{ url_for('children.get_photo', filename=child.photo) }}" class="child-photo-sm">
+                            {% else %}
+                            <i class="bi bi-person-circle" style="font-size: 2rem; color: #d1d3e2;"></i>
+                            {% endif %}
+                        </td>
+                        <td>{{ child.child_no }}</td>
+                        <td>
+                            <a href="{{ url_for('children.detail', child_id=child.id) }}">
+                                <strong>{{ child.name }}</strong>
+                            </a>
+                        </td>
+                        <td>
+                            {% if child.gender == '男' %}
+                            <span class="badge bg-primary">男</span>
+                            {% else %}
+                            <span class="badge bg-danger">女</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ child.birth_date }}</td>
+                        <td>{{ child.birth_weight or '-' }} kg</td>
+                        <td>{{ child.phone or child.father_phone or child.mother_phone or '-' }}</td>
+                        <td>{{ child.community.name if child.community else '-' }}</td>
+                        <td class="action-btns">
+                            <a href="{{ url_for('children.detail', child_id=child.id) }}" class="btn btn-sm btn-outline-info" title="查看详情">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('children.edit', child_id=child.id) }}" class="btn btn-sm btn-outline-primary" title="编辑">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('children.delete', child_id=child.id) }}" 
+                                  style="display:inline;" 
+                                  onsubmit="return confirm('确定要删除该儿童档案吗？')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mt-4">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('children.list', page=pagination.prev_num, name=name, start_date=start_date, end_date=end_date, gender=gender) }}">
+                        上一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">上一页</span>
+                </li>
+                {% endif %}
+                
+                {% for page in pagination.iter_pages() %}
+                {% if page %}
+                <li class="page-item {% if page == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('children.list', page=page, name=name, start_date=start_date, end_date=end_date, gender=gender) }}">
+                        {{ page }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('children.list', page=pagination.next_num, name=name, start_date=start_date, end_date=end_date, gender=gender) }}">
+                        下一页
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">下一页</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-people" style="font-size: 3rem;"></i>
+            <p class="mt-3">暂无儿童档案数据</p>
+            <a href="{{ url_for('children.add') }}" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i> 新增第一个儿童档案
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

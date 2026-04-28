@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}{{ child.name }} - 电子接种证{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('children.list') }}">儿童档案</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('children.detail', child_id=child.id) }}">{{ child.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('vaccinations.child_vaccinations', child_id=child.id) }}">接种记录</a></li>
+        <li class="breadcrumb-item active" aria-current="page">电子接种证</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<style>
+.certificate-container {
+    background: white;
+    border: 2px solid #0066cc;
+    padding: 30px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+.certificate-header {
+    text-align: center;
+    border-bottom: 3px double #0066cc;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+.certificate-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: #0066cc;
+    margin-bottom: 10px;
+}
+.certificate-subtitle {
+    font-size: 16px;
+    color: #666;
+}
+.info-section {
+    margin-bottom: 20px;
+}
+.info-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #0066cc;
+    border-left: 4px solid #0066cc;
+    padding-left: 10px;
+    margin-bottom: 15px;
+}
+.info-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.info-table th, .info-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+}
+.info-table th {
+    background-color: #f5f8fa;
+    font-weight: bold;
+    text-align: left;
+    width: 15%;
+}
+.record-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.record-table th, .record-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+}
+.record-table th {
+    background-color: #0066cc;
+    color: white;
+    font-weight: bold;
+}
+.record-table .even {
+    background-color: #f9f9f9;
+}
+.certificate-footer {
+    border-top: 3px double #0066cc;
+    padding-top: 20px;
+    margin-top: 30px;
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+}
+.stamp-area {
+    width: 150px;
+    height: 100px;
+    border: 1px dashed #999;
+    display: inline-block;
+    margin: 0 30px;
+    text-align: center;
+    line-height: 100px;
+    color: #999;
+}
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    .certificate-container {
+        border: none;
+        padding: 0;
+    }
+}
+</style>
+
+<div class="no-print d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">{{ child.name }} - 电子接种证</h1>
+    <div class="action-btns">
+        <a href="{{ url_for('vaccinations.download_certificate', child_id=child.id) }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-file-earmark-pdf"></i> 下载PDF
+        </a>
+        <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-printer"></i> 打印
+        </button>
+        <a href="{{ url_for('vaccinations.child_vaccinations', child_id=child.id) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> 返回
+        </a>
+    </div>
+</div>
+
+<div class="certificate-container">
+    <div class="certificate-header">
+        <div class="certificate-title">儿童预防接种证</div>
+        <div class="certificate-subtitle">ELECTRONIC VACCINATION CERTIFICATE</div>
+    </div>
+
+    <div class="info-section">
+        <div class="info-title">儿童基本信息</div>
+        <table class="info-table">
+            <tr>
+                <th>姓名</th>
+                <td>{{ child.name }}</td>
+                <th>性别</th>
+                <td>{{ child.gender }}</td>
+            </tr>
+            <tr>
+                <th>出生日期</th>
+                <td>{{ child.birth_date }}</td>
+                <th>身份证号</th>
+                <td>{{ child.id_card or '未登记' }}</td>
+            </tr>
+            <tr>
+                <th>家庭住址</th>
+                <td colspan="3">{{ child.address or '未登记' }}</td>
+            </tr>
+            <tr>
+                <th>家长姓名</th>
+                <td>{{ child.father_name or child.mother_name or child.guardian_name or '未登记' }}</td>
+                <th>联系电话</th>
+                <td>{{ child.phone or child.father_phone or child.mother_phone or child.guardian_phone or '未登记' }}</td>
+            </tr>
+            <tr>
+                <th>管理单位</th>
+                <td>{{ community.name if community else '未分配' }}</td>
+                <th>发证日期</th>
+                <td>{{ now.strftime('%Y-%m-%d') }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="info-section">
+        <div class="info-title">疫苗接种记录</div>
+        {% if records %}
+        <table class="record-table">
+            <thead>
+                <tr>
+                    <th>序号</th>
+                    <th>疫苗名称</th>
+                    <th>剂次</th>
+                    <th>接种日期</th>
+                    <th>批号</th>
+                    <th>接种单位</th>
+                    <th>接种人员</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr class="{{ 'even' if loop.index % 2 == 0 else '' }}">
+                    <td>{{ loop.index }}</td>
+                    <td>{{ record.vaccine.name if record.vaccine else '未知' }}</td>
+                    <td>第{{ record.dose_number }}剂</td>
+                    <td>{{ record.vaccination_date }}</td>
+                    <td>{{ record.batch_number or '-' }}</td>
+                    <td>{{ record.vaccinator_name or '-' }}</td>
+                    <td>{{ record.vaccinator_name or '-' }}</td>
+                    <td>{{ record.remarks or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-center text-muted py-5">暂无接种记录</p>
+        {% endif %}
+    </div>
+
+    {% if pending_reminders %}
+    <div class="info-section">
+        <div class="info-title">待接种计划</div>
+        <table class="record-table">
+            <thead>
+                <tr>
+                    <th>序号</th>
+                    <th>疫苗名称</th>
+                    <th>剂次</th>
+                    <th>应接种日期</th>
+                    <th>状态</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reminder in pending_reminders %}
+                <tr class="{{ 'even' if loop.index % 2 == 0 else '' }}">
+                    <td>{{ loop.index }}</td>
+                    <td>{{ reminder.vaccine.name if reminder.vaccine else '未知' }}</td>
+                    <td>第{{ reminder.schedule.dose_number if reminder.schedule else 1 }}剂</td>
+                    <td>{{ reminder.due_date }}</td>
+                    <td>
+                        {% if reminder.status == 'pending' %}
+                        <span class="text-info">待接种</span>
+                        {% elif reminder.status == 'upcoming' %}
+                        <span class="text-warning">即将到期</span>
+                        {% elif reminder.status == 'overdue' %}
+                        <span class="text-danger">已逾期</span>
+                        {% endif %}
+                    </td>
+                    <td>-</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="certificate-footer">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stamp-area">接种单位盖章</div>
+            </div>
+            <div class="col-md-4">
+                <div class="stamp-area">经办人签字</div>
+            </div>
+            <div class="col-md-4">
+                <div style="text-align: left; padding-top: 40px;">
+                    <p>日期：{{ now.strftime('%Y年%m月%d日') }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <p>※ 本证为电子接种证，与纸质接种证具有同等效力</p>
+            <p>※ 生成时间：{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            <p>※ 如有疑问，请咨询当地预防接种门诊</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

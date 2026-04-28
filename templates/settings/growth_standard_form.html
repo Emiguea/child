@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}编辑生长标准 - 系统设置{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.index') }}">系统设置</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.growth_standards') }}">生长标准表</a></li>
+        <li class="breadcrumb-item active">编辑生长标准</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="bi bi-pencil-square"></i> 编辑生长标准
+    </h1>
+    <div>
+        <a href="{{ url_for('settings.growth_standards') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">
+            {{ standard.age_months }}月龄 - {{ standard.gender }} - {{ standard.indicator }}
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <h5 class="text-primary">百分位数值</h5>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label class="form-label">P3 (第3百分位)</label>
+                    <input type="number" step="0.1" class="form-control" name="p3"
+                           value="{{ standard.p3 if standard.p3 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">P10 (第10百分位)</label>
+                    <input type="number" step="0.1" class="form-control" name="p10"
+                           value="{{ standard.p10 if standard.p10 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">P25 (第25百分位)</label>
+                    <input type="number" step="0.1" class="form-control" name="p25"
+                           value="{{ standard.p25 if standard.p25 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">P50 (中位数)</label>
+                    <input type="number" step="0.1" class="form-control" name="p50"
+                           value="{{ standard.p50 if standard.p50 else '' }}">
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label class="form-label">P75 (第75百分位)</label>
+                    <input type="number" step="0.1" class="form-control" name="p75"
+                           value="{{ standard.p75 if standard.p75 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">P90 (第90百分位)</label>
+                    <input type="number" step="0.1" class="form-control" name="p90"
+                           value="{{ standard.p90 if standard.p90 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">P97 (第97百分位)</label>
+                    <input type="number" step="0.1" class="form-control" name="p97"
+                           value="{{ standard.p97 if standard.p97 else '' }}">
+                </div>
+            </div>
+            
+            <hr>
+            
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <h5 class="text-primary">标准差数值 (可选)</h5>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label class="form-label">-3 SD</label>
+                    <input type="number" step="0.1" class="form-control" name="sd_minus_3"
+                           value="{{ standard.sd_minus_3 if standard.sd_minus_3 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">-2 SD</label>
+                    <input type="number" step="0.1" class="form-control" name="sd_minus_2"
+                           value="{{ standard.sd_minus_2 if standard.sd_minus_2 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">-1 SD</label>
+                    <input type="number" step="0.1" class="form-control" name="sd_minus_1"
+                           value="{{ standard.sd_minus_1 if standard.sd_minus_1 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">0 SD (均值)</label>
+                    <input type="number" step="0.1" class="form-control" name="sd_0"
+                           value="{{ standard.sd_0 if standard.sd_0 else '' }}">
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label class="form-label">+1 SD</label>
+                    <input type="number" step="0.1" class="form-control" name="sd_plus_1"
+                           value="{{ standard.sd_plus_1 if standard.sd_plus_1 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">+2 SD</label>
+                    <input type="number" step="0.1" class="form-control" name="sd_plus_2"
+                           value="{{ standard.sd_plus_2 if standard.sd_plus_2 else '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">+3 SD</label>
+                    <input type="number" step="0.1" class="form-control" name="sd_plus_3"
+                           value="{{ standard.sd_plus_3 if standard.sd_plus_3 else '' }}">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-lg"></i> 保存
+                    </button>
+                    <a href="{{ url_for('settings.growth_standards') }}" class="btn btn-outline-secondary btn-lg ms-2">
+                        取消
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

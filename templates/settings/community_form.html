@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '编辑' if community else '新增' }}社区 - 系统设置{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.index') }}">系统设置</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('settings.communities') }}">社区管理</a></li>
+        <li class="breadcrumb-item active">{{ '编辑' if community else '新增' }}社区</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        {% if community %}
+        <i class="bi bi-pencil-square"></i> 编辑社区
+        {% else %}
+        <i class="bi bi-plus-lg"></i> 新增社区
+        {% endif %}
+    </h1>
+    <div>
+        <a href="{{ url_for('settings.communities') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">社区名称 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="name" required
+                           value="{{ community.name if community else '' }}"
+                           placeholder="例如：XX社区卫生服务中心">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">联系电话</label>
+                    <input type="text" class="form-control" name="contact_phone"
+                           value="{{ community.contact_phone if community else '' }}">
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">联系人</label>
+                    <input type="text" class="form-control" name="contact_person"
+                           value="{{ community.contact_person if community else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">地址</label>
+                    <input type="text" class="form-control" name="address"
+                           value="{{ community.address if community else '' }}">
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label class="form-label">描述</label>
+                    <textarea class="form-control" name="description" rows="3">{{ community.description if community else '' }}</textarea>
+                </div>
+            </div>
+            
+            {% if community %}
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
+                               {% if community.is_active %}checked{% endif %}>
+                        <label class="form-check-label" for="is_active">
+                            启用该社区
+                        </label>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check-lg"></i> 保存
+                    </button>
+                    <a href="{{ url_for('settings.communities') }}" class="btn btn-outline-secondary btn-lg ms-2">
+                        取消
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
